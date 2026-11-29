@@ -399,7 +399,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
       <span class="eyebrow">Diana Arcana</span>
       <h1>Tu lectura empieza con una pregunta</h1>
       <p>Arcana te guía para barajar tu mazo y lee tus cartas con una foto. Si no tienes cartas, ella baraja en pantalla y tú eliges las tuyas. También calcula tu carta astral, prepara rituales y lee registros akáshicos.</p>
-      <button class="btn" id="start" type="button">Comenzar consulta</button>
+      <button class="btn" id="start" type="button">Entrar ✦</button>
       <small class="nota-musica">🎵 Con música relajante. Puedes quitarla arriba con 🎵.</small>
     </div>
   </div>
@@ -595,12 +595,20 @@ async function abrirLecturaGuardada(id, cuerpo) {
   cuerpo.scrollTop = 0;
 }
 function guardarToken(t) { token = t || ""; try { t ? localStorage.setItem("arcana-token", t) : localStorage.removeItem("arcana-token"); } catch {} }
+// Si ya tiene su perfil guardado, la pantalla de entrada la saluda por su nombre.
+function saludarEnPortada() {
+  const w = $("welcome"); if (!w || !cuenta) return;
+  const primer = cuenta.nombre.split(/\s+/)[0];
+  w.querySelector("h1").textContent = `Bienvenida de nuevo, ${primer} ✦`;
+  w.querySelector("p").textContent = "Las cartas te estaban esperando. Cuando estés lista, entra y abrimos tu consulta de hoy.";
+  $("start").textContent = "Entrar ✦";
+}
 const revisandoCuenta = (async () => {
   try {
     const r = await fetch("/api/cuenta", { headers: conSesion() });
     if (r.status === 503 || r.status === 404) { cuentasActivas = false; return; }
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.cuenta) ponerCuenta(j.cuenta); else if (r.status === 401) guardarToken("");
+    if (r.ok && j.cuenta) { ponerCuenta(j.cuenta); saludarEnPortada(); } else if (r.status === 401) guardarToken("");
   } catch {}
 })();
 async function cerrarSesion() {

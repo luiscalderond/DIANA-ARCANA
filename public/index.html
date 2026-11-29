@@ -292,6 +292,21 @@ header{background:rgba(22,18,31,.6);-webkit-backdrop-filter:blur(6px);backdrop-f
 .portal p{margin:0;color:var(--mist);max-width:32ch}
 .portal .btn-gold{font-size:18px;padding:16px 34px}
 .portal small{color:var(--mist);font-size:13px}
+.portal{overflow-y:auto}
+.portal.con-perfil>p,.portal.con-perfil>#entrar,.portal.con-perfil>small{display:none}
+.portal .perfil{width:min(380px,100%);display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center}
+.portal .perfil h2{margin:0;font-family:var(--display);font-size:30px;font-weight:600;color:#f3d99a}
+.portal .perfil h2.saludo{font-size:clamp(30px,8vw,40px);text-shadow:0 0 18px rgba(243,217,154,.45)}
+.portal .perfil form{display:flex;flex-direction:column;gap:10px;text-align:left}
+.portal .perfil label{display:grid;gap:4px;font-size:14px;color:var(--mist)}
+.portal .perfil input[type=text],.portal .perfil input[type=tel],.portal .perfil input[type=password]{background:rgba(10,8,15,.6);color:var(--ink);border:1px solid rgba(217,180,106,.45);border-radius:12px;padding:12px 14px;font:16px var(--body)}
+.portal .perfil .check{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;font-size:13px}.portal .perfil .check input{flex:none;width:18px;height:18px;margin:2px 0 0}
+.portal .perfil .pestanas{display:flex;gap:6px;background:rgba(10,8,15,.6);border-radius:999px;padding:4px}
+.portal .perfil .pestanas button{flex:1;border:0;background:none;color:var(--mist);border-radius:999px;padding:9px 10px;font:600 14px var(--body);cursor:pointer}
+.portal .perfil .pestanas button[aria-selected=true]{background:rgba(217,180,106,.18);color:#f6e7bf}
+.portal .perfil .err{margin:0;color:#f3a1a1;font-size:14px;min-height:1em}
+.portal .perfil .linkbtn{background:none;border:0;color:var(--candle);font:14px var(--body);cursor:pointer;text-decoration:underline;padding:6px}
+.portal .perfil .btn-gold{animation:none;text-align:center;justify-content:center}
 @media (prefers-reduced-motion:no-preference){.portal .btn-gold{animation:latido 2.4s ease-in-out infinite}@keyframes latido{50%{box-shadow:0 0 0 12px rgba(217,180,106,0),0 0 28px rgba(217,180,106,.45)}}}
 .musica-flot{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40;width:48px;height:48px;border-radius:50%;border:1px solid var(--candle,#d9b46a);background:rgba(22,18,31,.85);color:#d9b46a;font-size:22px;cursor:pointer;display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .musica-flot[aria-pressed="false"]{opacity:.55}
@@ -315,7 +330,7 @@ header{background:rgba(22,18,31,.6);-webkit-backdrop-filter:blur(6px);backdrop-f
         <a href="#diana">Sobre Diana</a>
         <a href="#agenda">Agenda</a>
       </div>
-      <a class="btn btn-gold" href="/arcana.html">Consulta gratis</a>
+      <a class="btn btn-gold" href="/arcana.html">Mi consulta</a>
     </nav>
   </div>
 </header>
@@ -323,14 +338,14 @@ header{background:rgba(22,18,31,.6);-webkit-backdrop-filter:blur(6px);backdrop-f
 <main id="inicio">
   <div class="wrap hero2">
     <div>
-      <span class="pildora"><i></i> Tus 2 primeras consultas son gratis</span>
+      <span class="pildora"><i></i> Tus 3 primeras consultas son gratis</span>
       <h1>Descubre lo que <em class="oro">el universo</em> tiene para ti</h1>
       <p class="lead">Tarot, carta astral, rituales y registros akáshicos con Arcana, la asistente virtual de Diana. Haz tu pregunta y recibe tu lectura al instante, de día o de noche.</p>
       <div class="actions">
         <a class="btn btn-gold btn-xl btn-pulso" href="/arcana.html">✦ Empezar mi lectura gratis</a>
         <a class="btn btn-ghost" href="#planes">Ver planes</a>
       </div>
-      <div class="micro"><span>Sin registrarte</span><span>Con tu mazo o en pantalla</span><span>Respuesta al instante</span></div>
+      <div class="micro"><span>Solo tu nombre y WhatsApp</span><span>Con tu mazo o en pantalla</span><span>Respuesta al instante</span></div>
       <div class="moon"><canvas id="moon" width="44" height="44" aria-hidden="true"></canvas><span id="moonText">Luna de hoy</span></div>
     </div>
     <div class="escena" aria-hidden="true">
@@ -536,8 +551,8 @@ document.getElementById('agendaForm').addEventListener('submit', function(e){
   <p>Respira profundo. Estás entrando a un espacio sagrado.</p>
   <button class="btn btn-gold" id="entrar" type="button">Entrar ✦</button>
   <small>🎵 Con música relajante. Puedes quitarla con el botón 🎵.</small>
+  <div class="perfil" id="perfil" hidden></div>
 </div>
-<a class="btn btn-gold flota" id="flota" href="/arcana.html">✦ Consulta gratis</a>
 <button class="musica-flot" id="musica" type="button" aria-pressed="false" aria-label="Música relajante" title="Música relajante"><span aria-hidden="true">🎵</span></button>
 <script src="/cielo.js?v=4" defer></script>
 <script src="/musica.js?v=4"></script>
@@ -548,18 +563,66 @@ document.getElementById('agendaForm').addEventListener('submit', function(e){
   addEventListener("pointerdown", arrancar); addEventListener("keydown", arrancar); addEventListener("touchend", arrancar);
   // Referidas: si llega con ?ref=XXXXXX, se guarda para la primera consulta.
   try { const r = (new URLSearchParams(location.search).get("ref") || "").toUpperCase(); if (/^[A-Z0-9]{6}$/.test(r) && !localStorage.getItem("arcana-ref")) localStorage.setItem("arcana-ref", r); } catch {}
-  // Botón flotante: aparece al bajar del héroe y se oculta al final de la página.
-  const flota = document.getElementById("flota");
-  const verFlota = () => flota.classList.toggle("ver", scrollY > innerHeight * 0.7 && innerHeight + scrollY < document.body.scrollHeight - 120);
-  addEventListener("scroll", verFlota, { passive: true }); verFlota();
   // Portal de entrada: el toque en "Entrar" es el permiso que el navegador pide para sonar.
   const portal = document.getElementById("portal");
   let visto = false; try { visto = sessionStorage.getItem("arcana-portal") === "1"; } catch {}
   if (visto) portal.remove();
-  else document.getElementById("entrar").onclick = () => {
-    Musica.iniciar(); portal.classList.add("fuera"); setTimeout(() => portal.remove(), 1000);
-    try { sessionStorage.setItem("arcana-portal", "1"); } catch {}
-  };
+  else {
+    // Al tocar "Entrar": quien ya tiene perfil recibe un saludo con su nombre; quien es nueva lo crea aquí mismo.
+    const caja = document.getElementById("perfil");
+    const cerrarPortal = () => { portal.classList.add("fuera"); setTimeout(() => portal.remove(), 1000); try { sessionStorage.setItem("arcana-portal", "1"); } catch {} };
+    const leer = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+    const dispositivo = () => { let d = leer("arcana-dispositivo"); if (!d) { d = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); try { localStorage.setItem("arcana-dispositivo", d); } catch {} } return d; };
+    const nodo = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); hijos.forEach((h) => h && e.append(h)); return e; };
+    const verificando = (async () => {
+      const t = leer("arcana-token"); if (!t) return null;
+      const r = await fetch("/api/cuenta?ver=nombre", { headers: { Authorization: "Bearer " + t } }).catch(() => null);
+      if (!r || !r.ok) return null;
+      const j = await r.json().catch(() => ({})); return j.nombre || null;
+    })();
+    function saludar(nombre, nueva) {
+      const primer = String(nombre).split(/\s+/)[0];
+      const ir = nodo("a", { className: "btn btn-gold", href: "/arcana.html", textContent: "✦ Ir a mi consulta" });
+      const mirar = nodo("button", { type: "button", className: "linkbtn", textContent: "Ver la página" }); mirar.onclick = cerrarPortal;
+      caja.replaceChildren(nodo("h2", { className: "saludo", textContent: nueva ? `Qué alegría tenerte aquí, ${primer} ✦` : `Bienvenida de nuevo, ${primer} ✦` }),
+        nodo("p", { textContent: nueva ? "Tu perfil quedó guardado. Las cartas ya conocen tu nombre." : "Las cartas te estaban esperando. ¿Abrimos tu consulta de hoy?" }), ir, mirar);
+    }
+    function formulario(modo, tel) {
+      const err = nodo("p", { className: "err" });
+      const campo = (txt, attrs) => nodo("label", {}, txt, Object.assign(document.createElement("input"), attrs));
+      const pin = (txt) => { const l = campo(txt, { type: "password", name: "clave", required: true, inputMode: "numeric", pattern: "[0-9]{4}", maxLength: 4, autocomplete: "off" }); const i = l.querySelector("input"); i.oninput = () => { i.value = i.value.replace(/\D/g, "").slice(0, 4); }; return l; };
+      const pest = nodo("div", { className: "pestanas" });
+      [["crear", "Soy nueva"], ["entrar", "Ya tengo cuenta"]].forEach(([m, txt]) => { const b = nodo("button", { type: "button", textContent: txt }); b.setAttribute("aria-selected", String(m === modo)); b.onclick = () => formulario(m); pest.append(b); });
+      const f = nodo("form", {});
+      if (modo === "crear") f.append(campo("Tu nombre y apellido", { type: "text", name: "nombre", required: true, autocomplete: "name" }), campo("Tu WhatsApp", { type: "tel", name: "telefono", required: true, autocomplete: "tel", placeholder: "0991234567" }), pin("Crea un PIN de 4 números"),
+        nodo("label", { className: "check" }, Object.assign(document.createElement("input"), { type: "checkbox", name: "acepto", required: true, checked: true }), "Acepto que Diana guarde mis datos y mis lecturas de forma privada."));
+      else f.append(campo("Tu WhatsApp", { type: "tel", name: "telefono", required: true, autocomplete: "tel", placeholder: "0991234567", value: tel || "" }), pin("Tu PIN"));
+      const boton = nodo("button", { type: "submit", className: "btn btn-gold", textContent: modo === "crear" ? "✦ Crear mi perfil" : "Entrar ✦" });
+      f.append(err, boton);
+      f.onsubmit = async (e) => {
+        e.preventDefault(); err.textContent = ""; boton.disabled = true;
+        const fd = new FormData(f);
+        const datos = modo === "crear" ? { accion: "registrar", nombre: fd.get("nombre"), telefono: fd.get("telefono"), clave: fd.get("clave"), acepto: fd.get("acepto") === "on" } : { accion: "ingresar", telefono: fd.get("telefono"), clave: fd.get("clave") };
+        const r = await fetch("/api/cuenta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ legado: dispositivo(), ...datos }) }).catch(() => null);
+        const j = r ? await r.json().catch(() => ({})) : {};
+        boton.disabled = false;
+        if (r && r.ok && j.token) { try { localStorage.setItem("arcana-token", j.token); localStorage.setItem("arcana-ya-tuvo-cuenta", "1"); } catch {} return saludar(j.cuenta ? j.cuenta.nombre : fd.get("nombre") || "", modo === "crear"); }
+        err.textContent = j.error || "No hay conexión. Intenta de nuevo.";
+        if (r && r.status === 409) setTimeout(() => formulario("entrar", fd.get("telefono")), 1800);
+        if (j.whatsapp) f.append(nodo("a", { className: "linkbtn", href: `https://wa.me/${j.whatsapp}?text=${encodeURIComponent("Hola Diana, olvidé el PIN de mi cuenta de Arcana. Mi WhatsApp es " + (fd.get("telefono") || ""))}`, target: "_blank", rel: "noopener", textContent: "Escribir a Diana por WhatsApp" }));
+      };
+      const luego = nodo("button", { type: "button", className: "linkbtn", textContent: "Ahora no, solo quiero mirar" }); luego.onclick = cerrarPortal;
+      caja.replaceChildren(nodo("h2", { textContent: modo === "crear" ? "Crea tu perfil" : "Qué bueno verte de nuevo" }), nodo("p", { textContent: modo === "crear" ? "Solo 3 datos y tus lecturas te esperan en cualquier celular." : "Entra con tu WhatsApp y tu PIN." }), pest, f, luego);
+    }
+    document.getElementById("entrar").onclick = async () => {
+      Musica.iniciar();
+      const boton = document.getElementById("entrar"); boton.disabled = true;
+      const nombre = await verificando;
+      portal.classList.add("con-perfil"); caja.hidden = false;
+      if (nombre) saludar(nombre, false); else formulario(leer("arcana-ya-tuvo-cuenta") ? "entrar" : "crear");
+      const i = caja.querySelector("input"); if (i && matchMedia("(pointer:fine)").matches) i.focus();
+    };
+  }
 </script>
 </body>
 </html>

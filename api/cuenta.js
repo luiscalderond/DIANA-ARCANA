@@ -44,6 +44,7 @@ export default async function handler(req, res) {
         try { return res.status(200).json({ lecturas: await cu.listarLecturas(c.id) }); }
         catch (e) { return res.status(200).json({ lecturas: [], aviso: "El historial estará disponible muy pronto." }); }
       }
+      if (u.searchParams.get("ver") === "nombre") return res.status(200).json({ nombre: c.nombre }); // saludo de la portada: no cuenta como visita
       const id = u.searchParams.get("lectura");
       if (id) {
         if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: "Lectura no válida." });
