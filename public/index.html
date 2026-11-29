@@ -584,7 +584,7 @@ document.getElementById('agendaForm').addEventListener('submit', function(e){
       const primer = String(nombre).split(/\s+/)[0];
       const ir = nodo("a", { className: "btn btn-gold", href: "/arcana.html", textContent: "✦ Ir a mi consulta" });
       const mirar = nodo("button", { type: "button", className: "linkbtn", textContent: "Ver la página" }); mirar.onclick = cerrarPortal;
-      caja.replaceChildren(nodo("h2", { className: "saludo", textContent: nueva ? `Qué alegría tenerte aquí, ${primer} ✦` : `Bienvenida de nuevo, ${primer} ✦` }),
+      caja.replaceChildren(nodo("h2", { className: "saludo", textContent: nueva ? `Qué alegría tenerte aquí, ${primer} ✦` : `Qué alegría verte de nuevo, ${primer} ✦` }),
         nodo("p", { textContent: nueva ? "Tu perfil quedó guardado. Las cartas ya conocen tu nombre." : "Las cartas te estaban esperando. ¿Abrimos tu consulta de hoy?" }), ir, mirar);
     }
     function formulario(modo, tel) {
@@ -592,7 +592,7 @@ document.getElementById('agendaForm').addEventListener('submit', function(e){
       const campo = (txt, attrs) => nodo("label", {}, txt, Object.assign(document.createElement("input"), attrs));
       const pin = (txt) => { const l = campo(txt, { type: "password", name: "clave", required: true, inputMode: "numeric", pattern: "[0-9]{4}", maxLength: 4, autocomplete: "off" }); const i = l.querySelector("input"); i.oninput = () => { i.value = i.value.replace(/\D/g, "").slice(0, 4); }; return l; };
       const pest = nodo("div", { className: "pestanas" });
-      [["crear", "Soy nueva"], ["entrar", "Ya tengo cuenta"]].forEach(([m, txt]) => { const b = nodo("button", { type: "button", textContent: txt }); b.setAttribute("aria-selected", String(m === modo)); b.onclick = () => formulario(m); pest.append(b); });
+      [["crear", "Es mi primera vez"], ["entrar", "Ya tengo cuenta"]].forEach(([m, txt]) => { const b = nodo("button", { type: "button", textContent: txt }); b.setAttribute("aria-selected", String(m === modo)); b.onclick = () => formulario(m); pest.append(b); });
       const f = nodo("form", {});
       if (modo === "crear") f.append(campo("Tu nombre y apellido", { type: "text", name: "nombre", required: true, autocomplete: "name" }), campo("Tu WhatsApp", { type: "tel", name: "telefono", required: true, autocomplete: "tel", placeholder: "0991234567" }), pin("Crea un PIN de 4 números"),
         nodo("label", { className: "check" }, Object.assign(document.createElement("input"), { type: "checkbox", name: "acepto", required: true, checked: true }), "Acepto que Diana guarde mis datos y mis lecturas de forma privada."));

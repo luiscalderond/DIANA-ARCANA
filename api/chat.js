@@ -52,7 +52,7 @@ function notaLecturas(lecturas) {
 }
 function notaOtros(otros) {
   if (!otros || !otros.length) return "";
-  return " Otras personas que ya consultó (datos guardados): " + otros.map((o) => { const f = buscarFecha(o.fecha); return `${o.nombre}${o.relacion ? ` (${o.relacion})` : ""}, nacida el ${o.fecha} en ${o.ciudad}, signo ${signoSolar(f)}, número de vida ${numeroDeVida(f)}`; }).join("; ") + ".";
+  return " Otras personas que ya consultó (datos guardados): " + otros.map((o) => { const f = buscarFecha(o.fecha); return `${o.nombre}${o.relacion ? ` (${o.relacion})` : ""}, nació el ${o.fecha} en ${o.ciudad}, signo ${signoSolar(f)}, número de vida ${numeroDeVida(f)}`; }).join("; ") + ".";
 }
 function limpiarHistorial(mensajes, perfil, nombre, visitaHoy = 1) {
   if (!Array.isArray(mensajes) || mensajes.length === 0 || mensajes.length > MAX_MENSAJES) return null;
@@ -66,8 +66,8 @@ function limpiarHistorial(mensajes, perfil, nombre, visitaHoy = 1) {
   while (out.length && out[0].role === "assistant") out.shift();
   if (!out.length || out[out.length - 1].role !== "user") return null;
   // La conversación arranca con el saludo fijo de Arcana que la clienta ve en pantalla.
-  if (perfil) return [{ role: "user", content: `Hola. [Datos guardados en la cuenta de esta clienta: ${perfil.nombre}, nacida el ${perfil.fecha} en ${perfil.ciudad}. Ya te los dio en una visita anterior: no se los vuelvas a pedir. Ya conoce su signo y su número de vida: no se los vuelvas a describir ni a presentar; úsalos solo dentro de una lectura si aportan algo.${notaOtros(perfil.otros)}${notaLecturas(perfil.lecturas)}]` + notaNatal(perfil.fecha) }, { role: "assistant", content: saludoDelDia(perfil, new Date(), visitaHoy) }, ...out];
-  if (nombre) return [{ role: "user", content: `Hola. [Esta clienta ya creó su cuenta: se llama ${nombre}. No le pidas el nombre; pídele solo su fecha y la ciudad donde nació, y guárdalas con guardar_datos.]` }, { role: "assistant", content: saludoNuevo(nombre) }, ...out];
+  if (perfil) return [{ role: "user", content: `Hola. [Datos guardados en la cuenta de esta persona: ${perfil.nombre}, que nació el ${perfil.fecha} en ${perfil.ciudad}. Ya te los dio en una visita anterior: no se los vuelvas a pedir. Ya conoce su signo y su número de vida: no se los vuelvas a describir ni a presentar; úsalos solo dentro de una lectura si aportan algo.${notaOtros(perfil.otros)}${notaLecturas(perfil.lecturas)}]` + notaNatal(perfil.fecha) }, { role: "assistant", content: saludoDelDia(perfil, new Date(), visitaHoy) }, ...out];
+  if (nombre) return [{ role: "user", content: `Hola. [Esta persona ya creó su cuenta: se llama ${nombre}. No le pidas el nombre; pídele solo su fecha y la ciudad donde nació, y guárdalas con guardar_datos.]` }, { role: "assistant", content: saludoNuevo(nombre) }, ...out];
   return [{ role: "user", content: "Hola" }, { role: "assistant", content: SALUDO }, ...out];
 }
 
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
     if (!rev.ok && rev.motivo === "dia") return res.status(429).json({ error: "Por hoy ya conversamos mucho. Vuelve mañana y seguimos con tu lectura." });
     if (!rev.ok) return res.status(402).json({ suscripcion: true, pendiente: rev.pendiente, agotado: rev.agotado || undefined, ...datosDeposito() });
     // Con un plan activo, Arcana debe saber que ya puede seguir aunque antes en la conversación se haya bloqueado.
-    if (rev.plan && ultimo && ultimo.role === "user" && typeof ultimo.content === "string") ultimo.content += `\n\n[Nota del sistema: la clienta tiene activo su plan "${rev.plan}" con tiradas disponibles. Si antes en esta conversación se le dijo que no tenía consultas, eso ya cambió: continúa normalmente y usa las herramientas.]`;
+    if (rev.plan && ultimo && ultimo.role === "user" && typeof ultimo.content === "string") ultimo.content += `\n\n[Nota del sistema: la persona tiene activo su plan "${rev.plan}" con tiradas disponibles. Si antes en esta conversación se le dijo que no tenía consultas, eso ya cambió: continúa normalmente y usa las herramientas.]`;
   } catch (e) { console.error("Revisar mensaje", e); }
   // Cada tirada o servicio gasta una consulta (como máximo una por mensaje). Se cobra al empezarlo.
   let cobro = null, bloqueo = null;
@@ -235,15 +235,15 @@ export default async function handler(req, res) {
   let perfilNuevo = null;
   const guardarDatos = betaTool({
     name: "guardar_datos",
-    description: "Guarda en la cuenta de la clienta la fecha y ciudad de nacimiento (y el nombre) de ella o de la otra persona por quien consulta, para no volver a pedírselos en otra visita. Úsala apenas tengas los datos, y otra vez si la clienta corrige su fecha, ciudad o la de la otra persona (por ejemplo, si dice que su signo no es el que le dijiste).",
+    description: "Guarda en la cuenta de la persona la fecha y ciudad de nacimiento (y el nombre) de ella o de la otra persona por quien consulta, para no volver a pedírselos en otra visita. Úsala apenas tengas los datos, y otra vez si la persona corrige su fecha, ciudad o la de la otra persona (por ejemplo, si dice que su signo no es el que le dijiste).",
     inputSchema: {
       type: "object",
       properties: {
         nombre: { type: "string", description: "Nombres y apellidos tal como los dio" },
         fecha_nacimiento: { type: "string", description: "Formato dd/mm/aaaa" },
         ciudad: { type: "string", description: "Ciudad de nacimiento" },
-        para: { type: "string", enum: ["titular", "otra"], description: "titular = la clienta que escribe; otra = la persona por quien consulta" },
-        relacion: { type: "string", description: "Solo si para es otra: relación con la clienta (hija, pareja, amiga...)" },
+        para: { type: "string", enum: ["titular", "otra"], description: "titular = la persona que escribe; otra = la persona por quien consulta" },
+        relacion: { type: "string", description: "Solo si para es otra: relación con la persona (hija, pareja, amiga...)" },
       },
       required: ["nombre", "fecha_nacimiento", "ciudad", "para"],
       additionalProperties: false,

@@ -608,8 +608,8 @@ function guardarToken(t) { token = t || ""; try { t ? localStorage.setItem("arca
 function saludarEnPortada() {
   const w = $("welcome"); if (!w || !cuenta) return;
   const primer = cuenta.nombre.split(/\s+/)[0];
-  w.querySelector("h1").textContent = `Bienvenida de nuevo, ${primer} ✦`;
-  w.querySelector("p").textContent = "Las cartas te estaban esperando. Cuando estés lista, entra y abrimos tu consulta de hoy.";
+  w.querySelector("h1").textContent = `Qué alegría verte de nuevo, ${primer} ✦`;
+  w.querySelector("p").textContent = "Las cartas te estaban esperando. Cuando quieras, entra y abrimos tu consulta de hoy.";
   $("start").textContent = "Entrar ✦";
 }
 // Tiradas disponibles: se recuerdan al entrar, quedan a la vista arriba y, cuando Diana activa un plan, llega una estrella.
@@ -708,7 +708,7 @@ function mostrarIngreso(alEntrar, modo) {
   const listo = (j) => { guardarToken(j.token); ponerCuenta(j.cuenta); card.remove(); refrescarTiradas().finally(alEntrar); };
   const pestanas = (activa) => {
     const t = el("div", { class: "pestanas", role: "tablist" });
-    [["crear", "Soy nueva"], ["entrar", "Ya tengo cuenta"]].forEach(([m, txt]) => {
+    [["crear", "Es mi primera vez"], ["entrar", "Ya tengo cuenta"]].forEach(([m, txt]) => {
       const b = el("button", { type: "button", role: "tab", "aria-selected": String(m === activa), text: txt });
       b.onclick = () => pintar(m); t.append(b);
     });
@@ -1509,8 +1509,8 @@ function mostrarPlan(pl) {
     }
     ol.appendChild(li);
   });
-  const empezar = document.createElement("button"); empezar.type = "button"; empezar.className = "btn empezar"; empezar.textContent = "✦ Estoy lista, empezar";
-  empezar.onclick = () => usar("Estoy lista, empecemos con el Paso 1.", "✦ Estoy lista, empecemos");
+  const empezar = document.createElement("button"); empezar.type = "button"; empezar.className = "btn empezar"; empezar.textContent = "✦ Empezar ahora";
+  empezar.onclick = () => usar("Empecemos con el Paso 1.", "✦ Empecemos");
   const nota = document.createElement("p"); nota.className = "sub"; nota.textContent = "O toca el paso al que quieras ir directo.";
   box.append(t, sub, ol, empezar, nota);
   log.appendChild(box); log.scrollTop = log.scrollHeight;
@@ -1809,7 +1809,7 @@ function formularioAcceso(card, datos) {
     const r = await fetch("/api/acceder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dispositivo, email: fd.get("email"), telefono: fd.get("telefono") }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (!r || !r.ok) { err.textContent = j.error || "No hay conexión. Intenta de nuevo."; return; }
-    if (j.activa) { card.replaceChildren(el("h2", { text: "¡Bienvenida de nuevo!" }), el("p", { text: "Tu suscripción está activa. Envía tu mensaje para continuar." })); box.focus(); }
+    if (j.activa) { card.replaceChildren(el("h2", { text: "¡Qué alegría tenerte de vuelta!" }), el("p", { text: "Tu suscripción está activa. Envía tu mensaje para continuar." })); box.focus(); }
     else err.textContent = j.mensaje;
   };
   const volver = el("button", { class: "linkbtn", type: "button", text: "Volver" });
