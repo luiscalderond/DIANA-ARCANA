@@ -320,6 +320,9 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .inv-suerte:disabled{cursor:default;opacity:.7}.inv-suerte:disabled::after{display:none}
 @media (prefers-reduced-motion:no-preference){.inv-suerte{animation:invEntra .8s ease-out 1.2s backwards}@keyframes invEntra{from{opacity:0;transform:translateY(10px)}}}
 @media (prefers-reduced-motion:reduce){.inv-suerte::after{animation:none}}
+.seguir-voz{position:fixed;left:50%;bottom:calc(210px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:12px 14px 12px 18px;background:linear-gradient(135deg,#f6dfa0,#c99a45 55%,#e9c47c);color:#1d1433;font:700 15px var(--body);box-shadow:0 12px 30px -8px rgba(0,0,0,.75),0 0 26px rgba(246,223,160,.45);cursor:pointer;max-width:calc(100vw - 32px);white-space:nowrap}
+.seguir-voz .x{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(29,20,51,.15);font-size:12px}
+@media (prefers-reduced-motion:no-preference){.seguir-voz{animation:seguirEntra .4s ease-out}@keyframes seguirEntra{from{opacity:0;transform:translate(-50%,16px)}}}
 /* Juego «Escoge tu suerte»: mazo de arcanos mayores con lomo dorado, una vez al día tras la lectura. */
 .suerte{position:fixed;inset:0;z-index:70;background:radial-gradient(75% 60% at 50% 55%,#2c1b4a 0%,#170f29 55%,#05030a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px;text-align:center;overflow:hidden;touch-action:manipulation}
 .suerte .fondo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -705,18 +708,60 @@ function trozos(texto) {
   for (const f of frases) { if (out.length && (out[out.length - 1] + " " + f).length <= 180) out[out.length - 1] += " " + f; else out.push(f); }
   return out;
 }
+// Lo que Arcana está leyendo en voz alta, por partes: si el teléfono apaga la pantalla, se retoma desde la parte en que quedó.
+let vozActual = null; // { partes, i, id }
+let candado = null;   // Wake Lock: mantiene la pantalla encendida mientras Arcana habla (si el teléfono lo permite)
+async function pedirCandado() { try { if ("wakeLock" in navigator && !candado && document.visibilityState === "visible") { candado = await navigator.wakeLock.request("screen"); candado.addEventListener("release", () => { candado = null; }); } } catch { candado = null; } }
+function soltarCandado() { try { if (candado) candado.release(); } catch {} candado = null; }
 function hablar(texto, forzar) {
   if (!synth || (!voiceOn && !forzar)) return;
+  quitarSeguirVoz();
+  leerPartes(trozos(texto), 0);
+}
+function leerPartes(partes, desde) {
   synth.cancel();
-  for (const parte of trozos(texto)) {
+  const id = Math.random(); vozActual = { partes, i: desde, id };
+  if (desde >= partes.length) { vozActual = null; return; }
+  pedirCandado();
+  partes.slice(desde).forEach((parte, k) => {
     const u = new SpeechSynthesisUtterance(parte);
     u.lang = voz ? voz.lang : "es-419";
     if (voz) u.voice = voz;
     u.rate = 0.92; u.pitch = 1.0;
+    u.onstart = () => { if (vozActual && vozActual.id === id) vozActual.i = desde + k; };
+    let cortada = false;
+    u.onerror = () => { cortada = true; }; // el teléfono la interrumpió (pantalla apagada): no se da por leída
+    u.onend = () => {
+      if (cortada || !vozActual || vozActual.id !== id) return;
+      vozActual.i = desde + k + 1;
+      if (vozActual.i >= partes.length) { vozActual = null; soltarCandado(); }
+    };
     synth.speak(u);
-  }
+  });
 }
-function callar() { if (synth) synth.cancel(); }
+function callar() { vozActual = null; quitarSeguirVoz(); soltarCandado(); if (synth) synth.cancel(); }
+function quitarSeguirVoz() { const b = $("seguirVoz"); if (b) b.remove(); }
+// Al volver a la pantalla: si la lectura en voz alta quedó a medias, ofrece seguir justo desde ahí.
+document.addEventListener("visibilitychange", () => {
+  if (!synth) return;
+  if (document.visibilityState !== "visible") return;
+  if (!vozActual) return;
+  setTimeout(() => {
+    if (!vozActual || document.visibilityState !== "visible") return;
+    if (synth.speaking && !synth.paused) { pedirCandado(); return; } // siguió hablando: nada que hacer
+    synth.cancel();
+    const { partes, i } = vozActual;
+    if (i >= partes.length) { vozActual = null; return; }
+    quitarSeguirVoz();
+    const b = document.createElement("button"); b.type = "button"; b.id = "seguirVoz"; b.className = "seguir-voz";
+    b.innerHTML = "<span>▶</span> Seguir escuchando donde quedé";
+    const x = document.createElement("span"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "No, gracias"); x.setAttribute("role", "button");
+    x.onclick = (e) => { e.stopPropagation(); vozActual = null; quitarSeguirVoz(); };
+    b.appendChild(x);
+    b.onclick = () => { const v = vozActual; quitarSeguirVoz(); if (v) leerPartes(v.partes, Math.max(0, v.i)); };
+    document.body.appendChild(b);
+  }, 400);
+});
 
 /* ---------- Mensajes ---------- */
 /* Preguntas frecuentes: respuestas fijas que se muestran sin consultar a la IA (no cuestan nada). */
