@@ -40,6 +40,11 @@ a{color:var(--candle)}
       <input id="buscar" placeholder="Buscar nombre, teléfono o referencia">
       <button class="sec" id="recargar" type="button">Actualizar</button>
     </div>
+    <div class="card" style="margin-bottom:14px" id="cajaLibre">
+      <b>Modo libre para todas (pruebas)</b>
+      <p id="textoLibre">Cargando…</p>
+      <div class="fila"><button type="button" id="botonLibre">…</button></div>
+    </div>
     <div class="card" style="margin-bottom:14px">
       <b>Modo prueba</b>
       <p>Deja tu cuenta libre para probar Arcana sin suscribirte, en cualquier equipo. Primero entra al chat con tu cuenta en este mismo navegador.</p>
@@ -101,7 +106,7 @@ function pintar() {
 }
 async function cargar() {
   $("err").textContent = "";
-  try { datos = (await api("GET")).suscriptoras || []; $("login").hidden = true; $("panel").hidden = false; pintar(); cargarCuentas(); cargarConversaciones(); cargarOpiniones(); }
+  try { const g = await api("GET"); datos = g.suscriptoras || []; pintarLibre(Boolean(g.libre)); $("login").hidden = true; $("panel").hidden = false; pintar(); cargarCuentas(); cargarConversaciones(); cargarOpiniones(); }
   catch (e) { $("err").textContent = e.message; if (/Clave/.test(e.message)) { $("login").hidden = false; $("panel").hidden = true; } }
 }
 async function cargarOpiniones() {
@@ -205,6 +210,12 @@ $("probar").onclick = async () => {
   catch (e) { $("err").style.color = ""; $("err").textContent = e.message; }
   b.disabled = false;
 };
+function pintarLibre(libre) {
+  $("textoLibre").textContent = libre ? "🟢 ENCENDIDO: todas las tiradas son gratis y sin límite para todas las clientas, y no gastan sus consultas gratis ni sus planes. Cada tirada sí consume IA. Apágalo al terminar las pruebas." : "Apagado: se cobra normal (3 consultas gratis y luego los planes).";
+  const b = $("botonLibre"); b.textContent = libre ? "Apagar modo libre y volver a cobrar" : "Encender modo libre";
+  b.className = libre ? "" : "sec";
+  b.onclick = async () => { b.disabled = true; try { const j = await api("POST", { accion: "modo_libre", libre: !libre }); pintarLibre(j.libre); } catch (e) { $("err").textContent = e.message; } b.disabled = false; };
+}
 $("filtro").onchange = pintar; $("buscar").oninput = pintar; $("recargar").onclick = cargar;
 if (clave) cargar();
 </script>

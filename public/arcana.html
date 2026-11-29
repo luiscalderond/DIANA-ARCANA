@@ -620,6 +620,7 @@ const nTiradas = (n) => `${n} ${n === 1 ? "tirada" : "tiradas"}`;
 function textoTiradas(t) {
   if (!t) return "";
   const regalo = t.regalo ? ` y ${t.regalo} de regalo` : "";
+  if (t.tipo === "libre") return "✦ Por ahora tus tiradas son libres: sin límite y sin costo.";
   if (t.tipo === "plan") return t.prueba ? "⭐ Modo pruebas activo: tiradas sin límite." : punto(`⭐ Tienes tu ${t.plan} activo: ${nTiradas(t.restantes)} disponibles${regalo}, hasta el ${fechaCorta(t.hasta)}`);
   if (t.tipo === "gratis") return `✦ Tienes ${nTiradas(t.restantes)} ${t.restantes === 1 ? "gratis disponible" : "gratis disponibles"}${regalo}.`;
   if (t.regalo) return `🎁 Tienes ${nTiradas(t.regalo)} de regalo disponible${t.regalo === 1 ? "" : "s"}.`;
@@ -631,7 +632,7 @@ function ponerTiradas(t, alEntrar) {
   const antes = tiradas; tiradas = t || null;
   const b = $("tiradasBadge");
   if (b) {
-    const n = !t ? null : t.tipo === "plan" ? (t.prueba ? "∞" : t.restantes + (t.regalo || 0)) : t.tipo === "gratis" ? t.restantes + (t.regalo || 0) : (t.regalo || 0);
+    const n = !t ? null : t.tipo === "libre" ? "∞" : t.tipo === "plan" ? (t.prueba ? "∞" : t.restantes + (t.regalo || 0)) : t.tipo === "gratis" ? t.restantes + (t.regalo || 0) : (t.regalo || 0);
     b.hidden = !cuenta || n === null;
     b.textContent = n === null ? "" : `${t && t.tipo === "plan" ? "⭐" : "✦"} ${n}`;
     b.title = textoTiradas(t); b.setAttribute("aria-label", "Tiradas disponibles: " + textoTiradas(t));

@@ -1,7 +1,7 @@
 // /api/admin — lista y activa suscriptoras. Protegido con la variable ADMIN_CLAVE.
 import { timingSafeEqual } from "node:crypto";
 import * as db from "../lib/db.js";
-import { leerCuerpo, PLANES, planDeReferencia, premiarReferida } from "../lib/acceso.js";
+import { leerCuerpo, PLANES, planDeReferencia, premiarReferida, modoLibre, ponerModoLibre } from "../lib/acceso.js";
 import * as cu from "../lib/cuentas.js";
 
 function autorizado(req) {
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       try { return res.status(200).json({ cuentas: (await cu.listarCuentas()).map((c) => ({ ...c, email: cu.emailReal(c.email), clave: cu.claveDeCuenta(c.id) })) }); }
       catch (e) { return res.status(200).json({ cuentas: [], aviso: "Falta crear las tablas de cuentas en Supabase (cuentas.sql)." }); }
     }
-    if (req.method === "GET") return res.status(200).json({ suscriptoras: await db.listarSuscriptoras() });
+    if (req.method === "GET") { const [suscriptoras, libre] = await Promise.all([db.listarSuscriptoras(), modoLibre().catch(() => false)]); return res.status(200).json({ suscriptoras, libre }); }
     if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
     const b = leerCuerpo(req);
     // Modo prueba: deja libre el teléfono de Diana por un año, sin pasar por el pago.
@@ -54,6 +54,7 @@ export default async function handler(req, res) {
       await cu.borrarNacimiento(b.cuentaId);
       return res.status(200).json({ ok: true, aviso: "Listo: en su próxima consulta Arcana le pedirá de nuevo su fecha y ciudad de nacimiento." });
     }
+    if (b.accion === "modo_libre") { await ponerModoLibre(Boolean(b.libre)); return res.status(200).json({ ok: true, libre: Boolean(b.libre) }); }
     if (b.accion === "probar") {
       // Modo prueba para la cuenta con la que Diana entró en el chat de este teléfono.
       const suya = await cu.cuentaDeToken(String(b.token || "")).catch(() => null);
