@@ -5,6 +5,9 @@ import { leerCuerpo, idValido, ipDe, estadoTiradas } from "../lib/acceso.js";
 import { buscarFecha } from "../lib/numerologia.js";
 import { hayCorreo, enviarCorreo } from "../lib/correo.js";
 import { saludoCuenta, siguienteVisita, hoyEcuador } from "../lib/perfil.js";
+import { avisarDiana } from "../lib/avisos.js";
+let despues = (p) => p;
+try { ({ waitUntil: despues } = await import("@vercel/functions")); } catch {}
 // Cada entrada a la app cuenta como visita del día, para no repetir el saludo.
 async function contarVisita(c) {
   const datos = { ...(c.datos || {}), visita: siguienteVisita(c.datos) };
@@ -90,6 +93,9 @@ export default async function handler(req, res) {
       altas.set(kd, (altas.get(kd) || 0) + 1); if (altas.size > 5000) altas.clear();
       const c = await cu.crearCuenta({ nombre, email, telefono: tel, clave, datos: { ...(fecha && ciudad.length >= 2 ? { fecha, ciudad } : {}), otros: [], lecturas: [] }, dispositivo: legado });
       await vincularPlanAnterior(legado || "", c).catch(() => {});
+      // Aviso al celular de Diana (solo nombre, sin teléfono: viaja por un servicio externo).
+      const [n1, n2] = nombre.split(/\s+/);
+      despues(avisarDiana("✨ Nueva clienta en Arcana", `${n1}${n2 ? " " + n2[0] + "." : ""} acaba de crear su perfil. Ábrela en tu panel para ver sus datos.`).catch(() => {}));
       return res.status(200).json({ token: await cu.abrirSesion(c.id), cuenta: publica(c) });
     }
     if (b.accion === "ayuda") return res.status(200).json({ whatsapp: whatsappDiana() });
