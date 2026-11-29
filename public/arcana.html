@@ -28,7 +28,7 @@ header{background:rgba(22,18,31,.72);-webkit-backdrop-filter:blur(8px);backdrop-
 .who small{color:var(--mist);font-size:13px;white-space:nowrap}
 .hbtn{font-size:20px;width:36px;height:36px;border:1px solid var(--veil);border-radius:50%;display:inline-grid;place-items:center}
 .hbtn[aria-pressed="false"]{opacity:.45}
-@media (max-width:480px){header .linkbtn:not(.hbtn){font-size:12px}.who b{font-size:21px}header{gap:8px}}
+@media (max-width:480px){header .linkbtn:not(.hbtn){font-size:12px}.who b{font-size:21px}header{gap:6px;flex-wrap:nowrap}header .avatar{display:none}.hbtn{width:32px;height:32px;font-size:17px;flex:none}.who small{display:block;overflow:hidden;text-overflow:ellipsis}.tiradas-badge{padding:3px 8px!important}}
 textarea,button{font:inherit}
 .log{flex:1;overflow-y:auto;padding-block:20px;display:flex;flex-direction:column;gap:14px;min-height:0}
 .msg{max-width:88%;padding:12px 16px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -323,6 +323,14 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .seguir-voz{position:fixed;left:50%;bottom:calc(210px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:12px 14px 12px 18px;background:linear-gradient(135deg,#f6dfa0,#c99a45 55%,#e9c47c);color:#1d1433;font:700 15px var(--body);box-shadow:0 12px 30px -8px rgba(0,0,0,.75),0 0 26px rgba(246,223,160,.45);cursor:pointer;max-width:calc(100vw - 32px);white-space:nowrap}
 .seguir-voz .x{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(29,20,51,.15);font-size:12px}
 @media (prefers-reduced-motion:no-preference){.seguir-voz{animation:seguirEntra .4s ease-out}@keyframes seguirEntra{from{opacity:0;transform:translate(-50%,16px)}}}
+.tiradas-badge{border:1px solid rgba(217,180,106,.5)!important;border-radius:999px;padding:4px 10px!important;font-weight:700;color:#f3d99a;white-space:nowrap}
+.linea-tiradas{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:rgba(217,180,106,.12);border:1px solid rgba(217,180,106,.35);color:#f6e7bf;font-size:15px}
+.estrella-plan{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:radial-gradient(70% 60% at 50% 45%,rgba(60,38,96,.9),rgba(6,4,12,.95))}
+.estrella-plan .tarjeta{width:min(380px,100%);text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding:26px 20px;border-radius:20px;border:1px solid var(--candle);background:rgba(20,14,36,.85);box-shadow:0 0 60px rgba(255,214,120,.25)}
+.estrella-plan .astro{font-size:72px;line-height:1;filter:drop-shadow(0 0 24px rgba(255,214,120,.9))}
+.estrella-plan h2{margin:0;font-family:var(--display);font-size:32px;color:#f3d99a}
+.estrella-plan p{margin:0;color:var(--mist)}.estrella-plan .grande{font-size:20px;font-weight:700;color:#fff3c4}
+@media (prefers-reduced-motion:no-preference){.estrella-plan .astro{animation:astro 1.4s cubic-bezier(.34,1.56,.64,1) both,brillaAstro 2.4s 1.4s ease-in-out infinite}@keyframes astro{from{transform:scale(0) rotate(-180deg);opacity:0}}@keyframes brillaAstro{50%{transform:scale(1.12)}}.estrella-plan .tarjeta{animation:suerteEntra .5s ease-out}}
 /* Juego «Escoge tu suerte»: mazo de arcanos mayores con lomo dorado, una vez al día tras la lectura. */
 .suerte{position:fixed;inset:0;z-index:70;background:radial-gradient(75% 60% at 50% 55%,#2c1b4a 0%,#170f29 55%,#05030a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px;text-align:center;overflow:hidden;touch-action:manipulation}
 .suerte .fondo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -389,6 +397,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
     <div class="avatar" aria-hidden="true">A</div>
     <div class="who"><b>Arcana</b><small>Asistente virtual de Diana</small></div>
     <button class="linkbtn" id="nueva" type="button">✦ Nueva consulta</button>
+    <button class="linkbtn tiradas-badge" id="tiradasBadge" type="button" hidden></button>
     <button class="linkbtn hbtn" id="historial" type="button" aria-label="Mi historial de lecturas" title="Mi historial" hidden><span aria-hidden="true">📖</span></button>
     <button class="linkbtn hbtn" id="musica" type="button" aria-pressed="false" aria-label="Música relajante" title="Música relajante"><span aria-hidden="true">🎵</span></button>
     <button class="linkbtn hbtn" id="mute" type="button" aria-pressed="true" aria-label="Voz de Arcana" title="Voz de Arcana"><span aria-hidden="true">🔊</span></button>
@@ -603,17 +612,80 @@ function saludarEnPortada() {
   w.querySelector("p").textContent = "Las cartas te estaban esperando. Cuando estés lista, entra y abrimos tu consulta de hoy.";
   $("start").textContent = "Entrar ✦";
 }
+// Tiradas disponibles: se recuerdan al entrar, quedan a la vista arriba y, cuando Diana activa un plan, llega una estrella.
+let tiradas = null;
+const fechaCorta = (x) => new Date(x).toLocaleString("es-EC", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+const punto = (x) => (/\.$/.test(x) ? x : x + ".");
+const nTiradas = (n) => `${n} ${n === 1 ? "tirada" : "tiradas"}`;
+function textoTiradas(t) {
+  if (!t) return "";
+  const regalo = t.regalo ? ` y ${t.regalo} de regalo` : "";
+  if (t.tipo === "plan") return t.prueba ? "⭐ Modo pruebas activo: tiradas sin límite." : punto(`⭐ Tienes tu ${t.plan} activo: ${nTiradas(t.restantes)} disponibles${regalo}, hasta el ${fechaCorta(t.hasta)}`);
+  if (t.tipo === "gratis") return `✦ Tienes ${nTiradas(t.restantes)} ${t.restantes === 1 ? "gratis disponible" : "gratis disponibles"}${regalo}.`;
+  if (t.regalo) return `🎁 Tienes ${nTiradas(t.regalo)} de regalo disponible${t.regalo === 1 ? "" : "s"}.`;
+  if (t.pendiente) return "⏳ Tu plan está en revisión. Diana lo activa en cuanto confirma tu depósito.";
+  return t.agotado ? "Tu plan ya se completó. Cuando quieras, activas otro para seguir." : "Tus tiradas gratis ya se usaron. Cuando quieras, activas un plan para seguir.";
+}
+function lineaTiradas() { const t = textoTiradas(tiradas); return t ? el("p", { class: "linea-tiradas", text: t }) : null; }
+function ponerTiradas(t, alEntrar) {
+  const antes = tiradas; tiradas = t || null;
+  const b = $("tiradasBadge");
+  if (b) {
+    const n = !t ? null : t.tipo === "plan" ? (t.prueba ? "∞" : t.restantes + (t.regalo || 0)) : t.tipo === "gratis" ? t.restantes + (t.regalo || 0) : (t.regalo || 0);
+    b.hidden = !cuenta || n === null;
+    b.textContent = n === null ? "" : `${t && t.tipo === "plan" ? "⭐" : "✦"} ${n}`;
+    b.title = textoTiradas(t); b.setAttribute("aria-label", "Tiradas disponibles: " + textoTiradas(t));
+  }
+  // ¿Plan nuevo? Avisa una sola vez por plan, con su número de tiradas.
+  if (t && t.tipo === "plan" && cuenta) {
+    const clave = "arcana-plan-visto-" + cuenta.id; let visto = ""; try { visto = localStorage.getItem(clave) || ""; } catch {}
+    if (visto !== t.referencia) { try { localStorage.setItem(clave, t.referencia); } catch {} if (!(antes && antes.tipo === "plan" && antes.referencia === t.referencia)) setTimeout(() => estrellaPlan(t), alEntrar ? 1200 : 0); }
+  }
+  vigilarPlan();
+}
+async function refrescarTiradas() {
+  if (!cuenta) return;
+  const r = await fetch("/api/cuenta?ver=tiradas", { headers: conSesion() }).catch(() => null);
+  if (r && r.ok) { const j = await r.json().catch(() => ({})); ponerTiradas(j.tiradas); }
+}
+// Mientras espera que Diana active su plan, revisa cada minuto (solo con la app abierta y a la vista).
+let vigia = null;
+function vigilarPlan() {
+  const esperar = cuenta && tiradas && tiradas.tipo !== "plan" && (tiradas.pendiente || tiradas.tipo === "ninguna");
+  if (esperar && !vigia) vigia = setInterval(() => { if (document.visibilityState === "visible") refrescarTiradas(); }, 60000);
+  if (!esperar && vigia) { clearInterval(vigia); vigia = null; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && vigia) refrescarTiradas(); });
+{ const b = $("tiradasBadge"); if (b) b.onclick = () => { const t = textoTiradas(tiradas); if (t) { const d = addMsg("a", t); addReplay(d, t); d.scrollIntoView({ behavior: "smooth", block: "end" }); } }; }
+function estrellaPlan(t) {
+  if ($("estrellaPlan")) return;
+  const box = el("div", { id: "estrellaPlan", class: "estrella-plan", role: "dialog", "aria-modal": "true", "aria-label": "Tu plan está activo" });
+  const listo = el("button", { type: "button", class: "btn", text: "✦ Empezar mi tirada" });
+  const cerrar = () => box.remove();
+  listo.onclick = () => { cerrar(); const b = $("box"); if (b) b.focus(); };
+  box.onclick = (e) => { if (e.target === box) cerrar(); };
+  const cuantas = t.prueba ? "tiradas sin límite" : nTiradas(t.restantes) + " disponibles";
+  box.append(el("div", { class: "tarjeta" },
+    el("div", { class: "astro", "aria-hidden": "true", text: "⭐" }),
+    el("h2", { text: "¡Tu plan está activo!" }),
+    el("p", { class: "grande", text: `${t.plan}: ${cuantas}` }),
+    el("p", { text: t.prueba ? "Diana activó el modo pruebas." : punto(`Diana confirmó tu pago. Puedes usarlas hasta el ${fechaCorta(t.hasta)}`) }),
+    listo));
+  document.body.appendChild(box); sonar("roce");
+  try { if (navigator.vibrate) navigator.vibrate([30, 80, 30]); } catch {}
+  hablar(`Tu plan está activo. Tienes ${cuantas}.`);
+}
 const revisandoCuenta = (async () => {
   try {
     const r = await fetch("/api/cuenta", { headers: conSesion() });
     if (r.status === 503 || r.status === 404) { cuentasActivas = false; return; }
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.cuenta) { ponerCuenta(j.cuenta); saludarEnPortada(); } else if (r.status === 401) guardarToken("");
+    if (r.ok && j.cuenta) { ponerCuenta(j.cuenta); saludarEnPortada(); ponerTiradas(j.tiradas, true); } else if (r.status === 401) guardarToken("");
   } catch {}
 })();
 async function cerrarSesion() {
   fetch("/api/cuenta", { method: "POST", headers: conSesion({ "Content-Type": "application/json" }), body: JSON.stringify({ accion: "salir" }) }).catch(() => {});
-  guardarToken(""); cuenta = null; perfil = null; dispositivo = legado; actualizarBotonHistorial(); const ph = $("panelHistorial"); if (ph) ph.remove();
+  guardarToken(""); cuenta = null; perfil = null; dispositivo = legado; actualizarBotonHistorial(); ponerTiradas(null); const ph = $("panelHistorial"); if (ph) ph.remove();
   reiniciarChat(); begin(false);
 }
 const campo = (texto, attrs) => el("label", {}, texto, el("input", attrs));
@@ -632,7 +704,7 @@ async function pedirCuenta(datos) {
 function mostrarIngreso(alEntrar, modo) {
   log.querySelectorAll(".acceso").forEach((x) => x.remove());
   const card = el("div", { class: "paywall acceso", role: "region", "aria-label": "Tu cuenta" });
-  const listo = (j) => { guardarToken(j.token); ponerCuenta(j.cuenta); card.remove(); alEntrar(); };
+  const listo = (j) => { guardarToken(j.token); ponerCuenta(j.cuenta); card.remove(); refrescarTiradas().finally(alEntrar); };
   const pestanas = (activa) => {
     const t = el("div", { class: "pestanas", role: "tablist" });
     [["crear", "Soy nueva"], ["entrar", "Ya tengo cuenta"]].forEach(([m, txt]) => {
@@ -1575,6 +1647,7 @@ function begin(conVoz) {
     no.onclick = cerrarSesion;
     const hist = document.createElement("button"); hist.type = "button"; hist.className = "linkbtn"; hist.textContent = "📖 Mi historial"; hist.onclick = mostrarHistorial;
     opciones.append(hist, no); d.appendChild(opciones);
+    const lt = lineaTiradas(); if (lt) d.insertBefore(lt, opciones);
   } else if (perfil && perfil.nombre) {
     const opciones = document.createElement("div"); opciones.className = "opciones-usuaria";
     const no = document.createElement("button"); no.type = "button"; no.className = "linkbtn";
@@ -1651,6 +1724,7 @@ async function send(auto) {
     vistos.push({ k: "a", t: j.text });
     if (j.baraja) vistos.push({ k: "baraja", d: j.baraja });
     guardarEstado();
+    refrescarTiradas();
   } catch (e) {
     vistos.length = marcaVistos;
     bubble.classList.remove("thinking");

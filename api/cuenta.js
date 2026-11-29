@@ -1,7 +1,7 @@
 // /api/cuenta — crear cuenta, entrar, salir y guardar los datos de la clienta (nacimiento, personas, lecturas).
 import * as db from "../lib/db.js";
 import * as cu from "../lib/cuentas.js";
-import { leerCuerpo, idValido, ipDe } from "../lib/acceso.js";
+import { leerCuerpo, idValido, ipDe, estadoTiradas } from "../lib/acceso.js";
 import { buscarFecha } from "../lib/numerologia.js";
 import { hayCorreo, enviarCorreo } from "../lib/correo.js";
 import { saludoCuenta, siguienteVisita, hoyEcuador } from "../lib/perfil.js";
@@ -45,13 +45,15 @@ export default async function handler(req, res) {
         catch (e) { return res.status(200).json({ lecturas: [], aviso: "El historial estará disponible muy pronto." }); }
       }
       if (u.searchParams.get("ver") === "nombre") return res.status(200).json({ nombre: c.nombre }); // saludo de la portada: no cuenta como visita
+      if (u.searchParams.get("ver") === "tiradas") return res.status(200).json({ tiradas: await estadoTiradas(cu.claveDeCuenta(c.id)).catch(() => null) });
       const id = u.searchParams.get("lectura");
       if (id) {
         if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: "Lectura no válida." });
         const l = await cu.obtenerLectura(c.id, id).catch(() => null);
         return l ? res.status(200).json({ lectura: l }) : res.status(404).json({ error: "No encontré esa lectura." });
       }
-      return res.status(200).json({ cuenta: publica(await contarVisita(c)) });
+      const [cv, tiradas] = await Promise.all([contarVisita(c), estadoTiradas(cu.claveDeCuenta(c.id)).catch(() => null)]);
+      return res.status(200).json({ cuenta: publica(cv), tiradas });
     }
     if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
     let b; try { b = leerCuerpo(req); } catch { return res.status(400).json({ error: "Datos no válidos." }); }
