@@ -13,6 +13,7 @@ export default async function handler(req, res) {
   try { const db = await import("../lib/db.js"); for (const t of ["arcana_cuentas", "arcana_sesiones", "arcana_lecturas"]) { try { await db.rest(`${t}?select=*&limit=1`); estado[t] = "ok"; } catch (e) { estado[t] = "error: " + String(e.message).slice(0, 200); } } } catch {}
   try { const cu = await import("../lib/cuentas.js"); estado.cuentas_activas = await cu.cuentasListas(); } catch (e) { estado.cuentas_activas = "error: " + String(e.message).slice(0, 200); }
   estado.version = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || "local";
+  estado.voz_azure = Boolean(process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION) ? "configurada" : "falta";
   estado.whatsapp = Boolean(process.env.WHATSAPP_DIANA); estado.cuenta = Boolean(process.env.CUENTA_DEPOSITO); estado.admin = (process.env.ADMIN_CLAVE || "").length >= 8;
   res.status(200).json(estado);
 }
