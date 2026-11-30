@@ -197,6 +197,7 @@ export default async function handler(req, res) {
           if (!c.permitido) return noDisponible();
         }
         baraja = barajar(tipo, mazo);
+        try { baraja.diagrama = diagrama(tipo).posiciones.map(({ x, y, r }) => ({ x, y, ...(r ? { r } : {}) })); } catch {} // dónde va cada carta en el mantel
         const n = baraja.posiciones.length;
         return `Mazo barajado y mostrado en abanico. La persona va a elegir ${n} ${n === 1 ? "carta" : "cartas"} tocándolas; la primera que elija va al lugar 1 (${baraja.posiciones[0]})${n > 1 ? ", la segunda al lugar 2, y así" : ""}. Invítala a elegir con su intuición y espera su mensaje con las cartas.`;
       } catch (e) {

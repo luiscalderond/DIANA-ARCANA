@@ -331,6 +331,18 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .estrella-plan h2{margin:0;font-family:var(--display);font-size:32px;color:#f3d99a}
 .estrella-plan p{margin:0;color:var(--mist)}.estrella-plan .grande{font-size:20px;font-weight:700;color:#fff3c4}
 @media (prefers-reduced-motion:no-preference){.estrella-plan .astro{animation:astro 1.4s cubic-bezier(.34,1.56,.64,1) both,brillaAstro 2.4s 1.4s ease-in-out infinite}@keyframes astro{from{transform:scale(0) rotate(-180deg);opacity:0}}@keyframes brillaAstro{50%{transform:scale(1.12)}}.estrella-plan .tarjeta{animation:suerteEntra .5s ease-out}}
+.spread.mantel-tirada{flex-direction:column;align-items:center;flex-wrap:nowrap}
+.mesa-cartas{position:relative;margin:10px auto 4px;flex:none}
+.mesa-cartas .lugar-carta{position:absolute;transform-origin:50% 50%}
+.mesa-cartas .lugar-carta.cruzada{z-index:3}
+.mesa-cartas .card{width:100%!important;gap:0;cursor:pointer}
+.mesa-cartas .card .pos,.mesa-cartas .card .name,.mesa-cartas .card .inv-tag{display:none}
+.mesa-cartas .card .marco{border-radius:7px;padding:3px}
+.mesa-cartas .num{position:absolute;top:-7px;left:-7px;z-index:6;width:20px;height:20px;border-radius:50%;background:var(--candle);color:var(--night);font:700 11px var(--body);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.mesa-cartas .lugar-carta.cruzada .num{left:auto;right:-7px;top:auto;bottom:-7px}
+.mantel-leyenda{flex:none;margin:6px 0 0;padding-left:22px;align-self:stretch;color:#e6d6ea;font-size:14px;columns:2;column-gap:16px;text-align:left}
+.mantel-leyenda li{break-inside:avoid;margin-bottom:3px}.mantel-leyenda li::marker{color:var(--candle);font-weight:700}.mantel-leyenda b{color:#f3d99a;font-weight:600}
+@media (max-width:420px){.mantel-leyenda{columns:1}}
 /* Juego «Escoge tu suerte»: mazo de arcanos mayores con lomo dorado, una vez al día tras la lectura. */
 .suerte{position:fixed;inset:0;z-index:70;background:radial-gradient(75% 60% at 50% 55%,#2c1b4a 0%,#170f29 55%,#05030a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px;text-align:center;overflow:hidden;touch-action:manipulation}
 .suerte .fondo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -1254,6 +1266,20 @@ function mostrarCartas(cartas, restaurada) {
     pista.innerHTML = faltan ? (faltan === cartas.length ? "Toca cada carta para <b>revelarla</b>" : `Faltan <b>${faltan}</b> por revelar`) : "Toca una carta para descubrir <b>sus símbolos</b>";
   };
   const conImagen = cartas.some((c) => c.imagen);
+  // En el mantel: cada carta va a su lugar del diagrama de la tirada (Cruz Celta, herradura...), y se voltean solas una a una.
+  const enMantel = conImagen && cartas.length > 1 && cartas.every((c) => c.lugar && typeof c.lugar.x === "number");
+  let mesaCartas = null, leyenda = null, tam = null;
+  if (enMantel) {
+    s.classList.add("mantel-tirada");
+    const gx = 1.14, gy = 1.06, prop = 527 / 300;
+    const ancho = Math.max(...cartas.map((c) => c.lugar.x)) * gx + 1, alto = Math.max(...cartas.map((c) => c.lugar.y)) * gy + 1;
+    const disponible = Math.max(240, Math.min(log.clientWidth || 360, 620) - 40);
+    const w = Math.min(92, disponible / ancho, 470 / (alto * prop)), h = w * prop;
+    tam = { w, h, gx, gy };
+    mesaCartas = document.createElement("div"); mesaCartas.className = "mesa-cartas";
+    mesaCartas.style.width = (ancho * w) + "px"; mesaCartas.style.height = (alto * h) + "px";
+    leyenda = document.createElement("ol"); leyenda.className = "mantel-leyenda";
+  }
   cartas.forEach((c, i) => {
     const k = document.createElement("button"); k.type = "button"; k.className = "card" + (c.invertida ? " inv" : "") + (c.imagen && !restaurada ? " oculta" : "");
     k.style.animationDelay = (i * 0.15) + "s";
@@ -1275,13 +1301,37 @@ function mostrarCartas(cartas, restaurada) {
       k.classList.add("foco"); s.classList.add("enfoque");
       ampliarCarta(c);
     };
-    s.appendChild(k);
+    if (enMantel) {
+      const lugar = document.createElement("div"); lugar.className = "lugar-carta" + (c.lugar.r ? " cruzada" : "");
+      lugar.style.width = tam.w + "px"; lugar.style.left = (c.lugar.x * tam.gx * tam.w) + "px"; lugar.style.top = (c.lugar.y * tam.gy * tam.h) + "px";
+      if (c.lugar.r) lugar.style.transform = `rotate(${c.lugar.r}deg) scale(.82)`;
+      const num = document.createElement("span"); num.className = "num"; num.textContent = i + 1;
+      lugar.append(num, k); mesaCartas.appendChild(lugar);
+      const li = document.createElement("li"); li.dataset.i = i; li.textContent = c.posicion; leyenda.appendChild(li);
+      k.dataset.i = i;
+    } else s.appendChild(k);
   });
+  if (enMantel) {
+    s.append(mesaCartas, leyenda);
+    const pistaBase = s._pista;
+    s._pista = () => {
+      pistaBase();
+      // La leyenda completa el nombre de cada carta a medida que se voltea.
+      s.querySelectorAll(".mesa-cartas .card:not(.oculta)").forEach((k) => {
+        const c = cartas[+k.dataset.i], li = leyenda.querySelector(`li[data-i="${k.dataset.i}"]`);
+        if (li && !li.querySelector("b")) { const b = document.createElement("b"); b.textContent = ` ${c.carta}${c.invertida ? " (invertida)" : ""}`; li.append(":", b); }
+      });
+      if (!s.querySelector(".card.oculta")) pista.innerHTML = "Así quedó tu tirada. Toca una carta para ver <b>sus símbolos</b>";
+    };
+  }
   s.addEventListener("click", () => { s.classList.remove("enfoque"); s.querySelectorAll(".card.foco").forEach((x) => x.classList.remove("foco")); });
   if (conImagen) s._pista(); else pista.remove();
   log.appendChild(s); log.scrollTop = log.scrollHeight;
   // Si la clienta no las voltea, se revelan solas unos segundos después de llegar la lectura (o a los 20 s).
   if (conImagen && !restaurada) setTimeout(revelarPendientes, 20000);
+  // En el mantel se voltean solas, una por una y en orden, para ver la tirada completa boca arriba antes de leer.
+  if (enMantel && !restaurada) [...s.querySelectorAll(".card.oculta")].forEach((k, i) => setTimeout(() => { if (k.classList.contains("oculta")) k.click(); }, 900 + i * 650));
+  else if (enMantel) s._pista();
 }
 function mostrarBaraja(b) {
   nombreTirada = b.nombre;
@@ -1298,7 +1348,7 @@ function mostrarBaraja(b) {
     d.style.setProperty("--junta", `${(total / 2 - i) * 22}px`); d.style.setProperty("--giro", `${(Math.random() * 16 - 8).toFixed(1)}deg`);
     d.onclick = () => {
       if (fan.classList.contains("barajando") || d.classList.contains("elegida") || elegidas.length >= n) return;
-      elegidas.push({ ...c, posicion: b.posiciones[elegidas.length] });
+      elegidas.push({ ...c, posicion: b.posiciones[elegidas.length], ...(b.diagrama && b.diagrama[elegidas.length] ? { lugar: b.diagrama[elegidas.length] } : {}) });
       d.classList.add("elegida"); d.dataset.n = elegidas.length;
       actualizar();
       if (elegidas.length === n) {
