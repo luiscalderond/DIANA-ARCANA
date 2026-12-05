@@ -50,22 +50,22 @@ export default async function handler(req, res) {
       await cu.cambiarClave(b.cuentaId, clave);
       return res.status(200).json({ ok: true, aviso: "Listo, cuenta desbloqueada. Envíale el PIN nuevo por WhatsApp." });
     }
-    // Limpiar datos mezclados: borra fecha, ciudad, personas y resúmenes de lecturas (Arcana los vuelve a pedir), o elimina la cuenta.
+    // Limpiar datos mezclados: borra fecha, ciudad, personas y resúmenes de lecturas (Arcano los vuelve a pedir), o elimina la cuenta.
     if (b.accion === "borrar_nacimiento" || b.accion === "eliminar") {
       if (!/^[0-9a-f-]{36}$/i.test(String(b.cuentaId || ""))) return res.status(400).json({ error: "Cuenta no válida." });
       if (b.accion === "eliminar") { await cu.eliminarCuenta(b.cuentaId); return res.status(200).json({ ok: true, aviso: "Cuenta eliminada. Esa persona puede crearla de nuevo con su WhatsApp." }); }
       await cu.borrarNacimiento(b.cuentaId);
-      return res.status(200).json({ ok: true, aviso: "Listo: en su próxima consulta Arcana le pedirá de nuevo su fecha y ciudad de nacimiento." });
+      return res.status(200).json({ ok: true, aviso: "Listo: en su próxima consulta Arcano le pedirá de nuevo su fecha y ciudad de nacimiento." });
     }
     if (b.accion === "crear_avisos") return res.status(200).json({ ok: true, avisos: await crearCanalAvisos() });
-    if (b.accion === "probar_avisos") return res.status(200).json({ ok: await avisarDiana("✨ Prueba de avisos", "Así te llegará el aviso de cada clienta nueva en Arcana.") });
+    if (b.accion === "probar_avisos") return res.status(200).json({ ok: await avisarDiana("✨ Prueba de avisos", "Así te llegará el aviso de cada clienta nueva en Arcano.") });
     if (b.accion === "modo_libre") { await ponerModoLibre(Boolean(b.libre)); return res.status(200).json({ ok: true, libre: Boolean(b.libre) }); }
     if (b.accion === "probar") {
       // Modo prueba para la cuenta con la que Diana entró en el chat de este teléfono.
       const suya = await cu.cuentaDeToken(String(b.token || "")).catch(() => null);
       const dispositivo = suya ? cu.claveDeCuenta(suya.id) : String(b.dispositivo || "");
-      if (!suya && !b.dispositivo) return res.status(400).json({ error: "Abre primero el chat de Arcana en este teléfono, entra con tu cuenta y vuelve aquí." });
-      if (!/^[A-Za-z0-9-]{8,64}$/.test(dispositivo)) return res.status(400).json({ error: "Abre primero el chat de Arcana en este teléfono, entra con tu cuenta y vuelve aquí." });
+      if (!suya && !b.dispositivo) return res.status(400).json({ error: "Abre primero el chat de Arcano en este teléfono, entra con tu cuenta y vuelve aquí." });
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(dispositivo)) return res.status(400).json({ error: "Abre primero el chat de Arcano en este teléfono, entra con tu cuenta y vuelve aquí." });
       const ya = (await db.suscripcionesActivasDe(dispositivo)).find((x) => String(x.referencia).startsWith("DP-"));
       if (ya) return res.status(200).json({ ok: true, aviso: suya ? `La cuenta de ${suya.nombre} ya está en modo prueba.` : "Este teléfono ya está en modo prueba." });
       const nueva = await db.crearSolicitud({ nombre: "Diana (pruebas)", telefono: "-", email: "-", dispositivo, referencia: "DP-" + dispositivo.slice(0, 6).toUpperCase() });

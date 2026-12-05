@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Arcana · Diana Arcana</title>
-<meta name="description" content="Conversa con Arcana, la asistente virtual de Diana: tarot, carta astral, rituales y registros akáshicos.">
+<title>Arcano · Diana Arcana</title>
+<meta name="description" content="Conversa con Arcano, el asistente virtual de Diana: tarot, carta astral, rituales y registros akáshicos.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Cinzel:wght@500&family=Karla:wght@400;500;700&display=swap">
 <style>
 :root{
@@ -407,19 +407,19 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
   <header>
     <a class="back" href="/" aria-label="Volver a la página de inicio">‹</a>
     <div class="avatar" aria-hidden="true">A</div>
-    <div class="who"><b>Arcana</b><small>Asistente virtual de Diana</small></div>
+    <div class="who"><b>Arcano</b><small>Asistente virtual de Diana</small></div>
     <button class="linkbtn" id="nueva" type="button">✦ Nueva consulta</button>
     <button class="linkbtn tiradas-badge" id="tiradasBadge" type="button" hidden></button>
     <button class="linkbtn hbtn" id="historial" type="button" aria-label="Mi historial de lecturas" title="Mi historial" hidden><span aria-hidden="true">📖</span></button>
     <button class="linkbtn hbtn" id="musica" type="button" aria-pressed="false" aria-label="Música relajante" title="Música relajante"><span aria-hidden="true">🎵</span></button>
-    <button class="linkbtn hbtn" id="mute" type="button" aria-pressed="true" aria-label="Voz de Arcana" title="Voz de Arcana"><span aria-hidden="true">🔊</span></button>
+    <button class="linkbtn hbtn" id="mute" type="button" aria-pressed="true" aria-label="Voz de Arcano" title="Voz de Arcano"><span aria-hidden="true">🔊</span></button>
   </header>
 
   <div class="log" id="log" aria-live="polite">
     <div class="welcome" id="welcome">
       <span class="eyebrow">Diana Arcana</span>
       <h1>Tu lectura empieza con una pregunta</h1>
-      <p>Arcana te guía para barajar tu mazo y lee tus cartas con una foto. Si no tienes cartas, ella baraja en pantalla y tú eliges las tuyas. También calcula tu carta astral, prepara rituales y lee registros akáshicos.</p>
+      <p>Arcano te guía para barajar tu mazo y lee tus cartas con una foto. Si no tienes cartas, él baraja en pantalla y tú eliges las tuyas. También calcula tu carta astral, prepara rituales y lee registros akáshicos.</p>
       <button class="btn" id="start" type="button">Entrar ✦</button>
       <small class="nota-musica">🎵 Con música relajante. Puedes quitarla arriba con 🎵.</small>
     </div>
@@ -435,12 +435,12 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
       <button class="icon" id="mic" type="button" aria-label="Hablar" title="Hablar" hidden>🎙</button>
       <button class="icon send" id="send" type="button" aria-label="Enviar">➤</button>
     </div>
-    <div class="foot">Arcana es una inteligencia artificial. Sus lecturas son una guía de autoconocimiento y no reemplazan consejo médico, legal ni financiero. Solo para mayores de 18 años. Tu conversación se guarda de forma privada por 90 días para mejorar el servicio.</div>
+    <div class="foot">Arcano es una inteligencia artificial. Sus lecturas son una guía de autoconocimiento y no reemplazan consejo médico, legal ni financiero. Solo para mayores de 18 años. Tu conversación se guarda de forma privada por 90 días para mejorar el servicio.</div>
   </div>
 </div>
 
 <script>
-const SALUDO = "Te doy la bienvenida a este espacio sagrado. Soy Arcana, la asistente virtual de Diana. Las cartas y las estrellas guardan mensajes para quien llega con el corazón abierto. Para abrir tu lectura y sintonizar con tu energía, dime tus nombres y apellidos completos, tu fecha de nacimiento y la ciudad donde naciste.";
+const SALUDO = "Te doy la bienvenida a este espacio sagrado. Soy Arcano, el asistente virtual de Diana. Las cartas y las estrellas guardan mensajes para quien llega con el corazón abierto. Para abrir tu lectura y sintonizar con tu energía, dime tus nombres y apellidos completos, tu fecha de nacimiento y la ciudad donde naciste.";
 const $ = (id) => document.getElementById(id);
 const log = $("log"), box = $("box"), sendBtn = $("send"), micBtn = $("mic"), photoBtn = $("photoBtn"), photo = $("photo");
 const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -568,7 +568,7 @@ function actualizarHistorial() {
   temporizadorHistorial = setTimeout(() => fetch("/api/cuenta", { method: "POST", headers: conSesion({ "Content-Type": "application/json" }), body: JSON.stringify({ accion: "lectura_act", id: l.idHist, textos: l.textos }) }).catch(() => {}), 1500);
 }
 const fechaLarga = (x) => new Date(x).toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric" });
-// Panel «Mi historial»: lista de lecturas, detalle con PDF y opción de retomarla con Arcana.
+// Panel «Mi historial»: lista de lecturas, detalle con PDF y opción de retomarla con Arcano.
 async function mostrarHistorial() {
   callar();
   let panel = $("panelHistorial");
@@ -609,7 +609,7 @@ async function abrirLecturaGuardada(id, cuerpo) {
     pdf.disabled = true; const antes = lectura; lectura = guardada;
     try { opcionesPdf(pdf, await generarPdf()); } catch (e) { console.error(e); pdf.textContent = "No pude crear el PDF. Toca para intentar otra vez."; } finally { lectura = antes; pdf.disabled = false; }
   };
-  const retomar = el("button", { type: "button", class: "btn sec", text: "✦ Retomar esta lectura con Arcana" });
+  const retomar = el("button", { type: "button", class: "btn sec", text: "✦ Retomar esta lectura con Arcano" });
   retomar.onclick = () => { $("panelHistorial").remove(); send({ texto: `Quiero retomar mi lectura «${l.nombre}» del ${fechaLarga(l.creada)}.`, visible: `✦ Retomar mi lectura «${l.nombre}»` }); };
   const plantilla = texto.querySelector(".lectura-card, .lc-head");
   cuerpo.replaceChildren(volver, ...(plantilla ? [] : [el("h3", { text: l.nombre }), el("p", { class: "sub", text: fechaLarga(l.creada) })]), texto, el("div", { class: "acc" }, pdf, retomar));
@@ -745,7 +745,7 @@ function mostrarIngreso(alEntrar, modo) {
         err.textContent = j.error || "No hay conexión. Intenta de nuevo.";
         if (r && r.status === 409) setTimeout(() => pintar("entrar", fd.get("telefono")), 1800);
       });
-      card.replaceChildren(el("h2", { text: "Tu espacio con Arcana" }), el("p", { text: "Solo 3 datos, y tus lecturas te esperan en cualquier celular." }), pestanas("crear"), f);
+      card.replaceChildren(el("h2", { text: "Tu espacio con Arcano" }), el("p", { text: "Solo 3 datos, y tus lecturas te esperan en cualquier celular." }), pestanas("crear"), f);
     } else if (m === "entrar") {
       const f = el("form", {}, campo("Tu WhatsApp", { type: "tel", name: "telefono", required: "", autocomplete: "tel", placeholder: "0991234567", value: valor || "" }), campoPin("Tu PIN"));
       enviar(f, "Entrar", async (fd) => {
@@ -764,7 +764,7 @@ function mostrarIngreso(alEntrar, modo) {
   }
   function enlaceAyuda(n, tel) {
     if (!n) return el("p", { text: "Escríbele a Diana por WhatsApp para recuperar tu cuenta." });
-    return el("a", { class: "btn wa", href: `https://wa.me/${n}?text=${encodeURIComponent("Hola Diana, olvidé el PIN de mi cuenta de Arcana. Mi WhatsApp es " + (tel || ""))}`, target: "_blank", rel: "noopener", text: "Escribir a Diana por WhatsApp" });
+    return el("a", { class: "btn wa", href: `https://wa.me/${n}?text=${encodeURIComponent("Hola Diana, olvidé el PIN de mi cuenta de Arcano. Mi WhatsApp es " + (tel || ""))}`, target: "_blank", rel: "noopener", text: "Escribir a Diana por WhatsApp" });
   }
   pintar(modo || "crear");
   log.appendChild(card); log.scrollTop = log.scrollHeight;
@@ -775,7 +775,7 @@ function mostrarIngreso(alEntrar, modo) {
 let busy = false, started = false, voiceOn = true, pendingImage = null;
 let lectura = null, nombreTirada = "";   // lectura actual para el PDF: { nombre, cartas, foto, textos }
 
-/* ---------- Voz de Arcana (síntesis del navegador, gratis) ---------- */
+/* ---------- Voz de Arcano (síntesis del navegador, gratis; se prefiere voz masculina) ---------- */
 const synth = window.speechSynthesis;
 let voz = null;
 function elegirVoz() {
@@ -788,7 +788,7 @@ function elegirVoz() {
     if (/google/i.test(v.name)) p += 30;
     if (v.localService === false) p += 15;
     if (/es-(ec|co|mx|us|419|pe|cl|ar)/i.test(v.lang)) p += 10;
-    if (/(paulina|monica|mónica|andrea|dalia|paloma|elvira|helena|sabina|lupe|francisca|marisol|camila|salome|female|mujer)/i.test(v.name)) p += 8;
+    if (/(jorge|diego|juan|pablo|ra[uú]l|[aá]lvaro|carlos|lorenzo|gonzalo|tom[aá]s|enrique|federico|gerardo|andr[eé]s|alonso|male|hombre)/i.test(v.name) && !/female/i.test(v.name)) p += 45; // Arcano: voz masculina
     if (/compact|espeak/i.test(v.name)) p -= 40;
     return p;
   };
@@ -801,9 +801,9 @@ function trozos(texto) {
   for (const f of frases) { if (out.length && (out[out.length - 1] + " " + f).length <= 180) out[out.length - 1] += " " + f; else out.push(f); }
   return out;
 }
-// Lo que Arcana está leyendo en voz alta, por partes: si el teléfono apaga la pantalla, se retoma desde la parte en que quedó.
+// Lo que Arcano está leyendo en voz alta, por partes: si el teléfono apaga la pantalla, se retoma desde la parte en que quedó.
 let vozActual = null; // { partes, i, id }
-let candado = null;   // Wake Lock: mantiene la pantalla encendida mientras Arcana habla (si el teléfono lo permite)
+let candado = null;   // Wake Lock: mantiene la pantalla encendida mientras Arcano habla (si el teléfono lo permite)
 async function pedirCandado() { try { if ("wakeLock" in navigator && !candado && document.visibilityState === "visible") { candado = await navigator.wakeLock.request("screen"); candado.addEventListener("release", () => { candado = null; }); } } catch { candado = null; } }
 function soltarCandado() { try { if (candado) candado.release(); } catch {} candado = null; }
 // Voz natural en la nube (Azure, vía /api/voz). Si no está configurada o falla, se usa la voz del teléfono.
@@ -923,8 +923,8 @@ const FAQ = [
   ["Planes y precios", "Tienes 3 consultas gratis. Cada tirada, carta astral, ritual o lectura de registros akáshicos es una consulta; conversar conmigo no gasta. Después puedes elegir el pase de 24 horas por $1.99, con hasta 4 tiradas, o el plan semanal por $4.99, con hasta 10 tiradas en 7 días, que es el que más rinde."],
   ["¿Cómo pago?", "Cuando terminen tus consultas gratis aparecerá un formulario. Eliges tu plan, dejas tu nombre, teléfono y email, y te mostraré la cuenta para depositar o transferir con tu código de referencia. Envías el comprobante por WhatsApp y Diana activa tu plan al confirmarlo."],
   ["Limpiezas con Diana", "Las limpiezas energéticas las hace Diana en persona. Puedes agendar la tuya en la sección Agenda de la página de inicio.", "/#agenda"],
-  ["Mi privacidad", "Tu conversación con Arcana (solo el texto, no las fotos) se guarda de forma privada durante 90 días. Solo Diana puede leerla, para mejorar el servicio, y después se borra sola. No la compartimos con nadie. Si quieres que se borre antes, escríbele a Diana por WhatsApp. Tus datos de nacimiento se guardan además en tu propio teléfono, para no volver a pedírtelos."],
-  ["¿Arcana es una persona?", "Soy Arcana, la asistente virtual de Diana, una inteligencia artificial. Mis lecturas son una guía de autoconocimiento y no reemplazan consejo médico, legal ni financiero."],
+  ["Mi privacidad", "Tu conversación con Arcano (solo el texto, no las fotos) se guarda de forma privada durante 90 días. Solo Diana puede leerla, para mejorar el servicio, y después se borra sola. No la compartimos con nadie. Si quieres que se borre antes, escríbele a Diana por WhatsApp. Tus datos de nacimiento se guardan además en tu propio teléfono, para no volver a pedírtelos."],
+  ["¿Arcano es una persona?", "Soy Arcano, el asistente virtual de Diana, una inteligencia artificial. Mis lecturas son una guía de autoconocimiento y no reemplazan consejo médico, legal ni financiero."],
 ];
 function pintarFaq() {
   const cont = $("faq"); if (!cont) return;
@@ -990,13 +990,13 @@ function pintarLectura(el, text) {
   }
   // Conoce a Diana
   const di = mk("section", "lc-diana"), mono = mk("div", "lc-mono", "D"), dtx = mk("div");
-  dtx.append(mk("span", "lc-kicker", "Detrás de Arcana"), mk("h4", null, "Conoce a Diana"),
-    mk("p", null, "Diana es tarotista y guía espiritual en Quito. Creó a Arcana para acompañarte a cualquier hora, con su forma de leer y su cuidado. Las limpiezas energéticas las hace ella en persona."),
+  dtx.append(mk("span", "lc-kicker", "Detrás de Arcano"), mk("h4", null, "Conoce a Diana"),
+    mk("p", null, "Diana es tarotista y guía espiritual en Quito. Creó a Arcano para acompañarte a cualquier hora, con su forma de leer y su cuidado. Las limpiezas energéticas las hace ella en persona."),
     mk("p", "lc-cita", "“Las cartas no deciden por ti: iluminan el camino para que elijas con el corazón.”"));
   const ver = mk("a", "lc-link", "Conoce sus servicios →"); ver.href = "/#servicios";
   dtx.appendChild(ver); di.append(mono, dtx); el.appendChild(di);
   // Regala lecturas: programa de referidas
-  const url = `${location.origin}/?ref=${miCodigo}`, msj = `Te regalo 3 consultas gratis con Arcana, la asistente de tarot de Diana ✨ Entra aquí: ${url}`;
+  const url = `${location.origin}/?ref=${miCodigo}`, msj = `Te regalo 3 consultas gratis con Arcano, el asistente de tarot de Diana ✨ Entra aquí: ${url}`;
   const rf = mk("section", "lc-ref");
   rf.append(mk("span", "lc-kicker", "Regala luz"), mk("h4", null, "Regala lecturas a tus amigos"),
     mk("p", null, "Comparte tu enlace: tus amigos reciben 3 consultas gratis y, cuando uno active su plan, tú ganas 1 tirada de regalo."));
@@ -1172,14 +1172,14 @@ async function paginaInvitacion(doc, fondo, W, H, M) {
   doc.setFont("times", "bold"); doc.setFontSize(22); doc.setTextColor(246, 223, 160);
   doc.text("Lo que tus cartas aún quieren contarte", W / 2, y, { align: "center" }); y += 7;
   doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(181, 170, 196);
-  doc.text("Tu lectura abrió nuevas preguntas. Arcana puede ayudarte a responderlas:", W / 2, y, { align: "center" }); y += 9;
+  doc.text("Tu lectura abrió nuevas preguntas. Arcano puede ayudarte a responderlas:", W / 2, y, { align: "center" }); y += 9;
   for (const [preg, tirada] of preguntasAbiertas()) {
     doc.setFillColor(42, 22, 74); doc.setDrawColor(201, 154, 69); doc.setLineWidth(0.3);
     doc.roundedRect(M, y, W - 2 * M, 18, 3, 3, "FD");
     doc.setFont("times", "bolditalic"); doc.setFontSize(13); doc.setTextColor(239, 232, 245);
     doc.text(latino(preg), M + 6, y + 7.5);
     doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(246, 223, 160);
-    doc.text(latino("Pídele a Arcana: " + tirada), M + 6, y + 13.5);
+    doc.text(latino("Pídele a Arcano: " + tirada), M + 6, y + 13.5);
     y += 22;
   }
   // Diana y sus servicios
@@ -1188,7 +1188,7 @@ async function paginaInvitacion(doc, fondo, W, H, M) {
   doc.setFont("times", "bold"); doc.setFontSize(18); doc.setTextColor(242, 184, 200);
   doc.text("Conoce a Diana", M, y); y += 7;
   doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(239, 232, 245);
-  for (const l of doc.splitTextToSize(latino("Diana es tarotista y guía espiritual en Quito. Creó a Arcana para acompañarte a cualquier hora, con su forma de leer y su cuidado. Las limpiezas energéticas las hace ella en persona."), W - 2 * M)) { doc.text(l, M, y); y += 5.2; }
+  for (const l of doc.splitTextToSize(latino("Diana es tarotista y guía espiritual en Quito. Creó a Arcano para acompañarte a cualquier hora, con su forma de leer y su cuidado. Las limpiezas energéticas las hace ella en persona."), W - 2 * M)) { doc.text(l, M, y); y += 5.2; }
   doc.setFont("times", "italic"); doc.setFontSize(12); doc.setTextColor(246, 223, 160);
   doc.text(latino("“Las cartas no deciden por ti: iluminan el camino para que elijas con el corazón.”"), M, y + 4); y += 13;
   const servicios = [["Tarot", "de 1 a 10 cartas, con tu mazo o en pantalla"], ["Carta astral", "con las posiciones reales de tus planetas"], ["Rituales personalizados", "amor, abundancia y protección"], ["Registros akáshicos", "la memoria de tu alma"], ["Limpieza energética", "en persona con Diana, con cita"]];
@@ -1217,7 +1217,7 @@ async function paginaInvitacion(doc, fondo, W, H, M) {
   doc.setFont("times", "bold"); doc.setFontSize(19); doc.setTextColor(246, 223, 160);
   doc.text("Regala lecturas a tus amigos", M + 8, y + 15);
   doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(239, 232, 245);
-  const tx = doc.splitTextToSize(latino("Comparte este código con todos tus amigos que necesiten claridad. Cada persona que lo escanee recibe sus 2 primeras consultas gratis con Arcana, y tú ganas una tirada por cada uno que se suscriba."), qx - M - 16);
+  const tx = doc.splitTextToSize(latino("Comparte este código con todos tus amigos que necesiten claridad. Cada persona que lo escanee recibe sus 2 primeras consultas gratis con Arcano, y tú ganas una tirada por cada uno que se suscriba."), qx - M - 16);
   doc.text(tx, M + 8, y + 23);
   doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(242, 184, 200);
   doc.text(latino("Tu código de referida: " + miCodigo), M + 8, y + 23 + tx.length * 5 + 5);
@@ -1292,7 +1292,7 @@ async function generarPdf() {
   }
   if (y > H - 40) { doc.addPage(); fondo(); y = 24; }
   doc.setFont("helvetica", "italic"); doc.setFontSize(8); doc.setTextColor(181, 170, 196);
-  doc.text(doc.splitTextToSize("Lectura de Arcana, asistente virtual de Diana. Es una guía de autoconocimiento y no reemplaza consejo médico, legal ni financiero.", W - 2 * M), M, y + 6);
+  doc.text(doc.splitTextToSize("Lectura de Arcano, asistente virtual de Diana. Es una guía de autoconocimiento y no reemplaza consejo médico, legal ni financiero.", W - 2 * M), M, y + 6);
   await paginaInvitacion(doc, fondo, W, H, M);
   const archivo = "lectura-diana-arcana.pdf";
   const blob = doc.output("blob");
@@ -1309,7 +1309,7 @@ function opcionesPdf(boton, { blob, archivo }) {
   const file = new File([blob], archivo, { type: "application/pdf" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     const comp = document.createElement("button"); comp.type = "button"; comp.className = "pdf-op"; comp.textContent = "↗ Compartir";
-    comp.onclick = async () => { try { await navigator.share({ files: [file], title: "Mi lectura de Diana Arcana", text: "Mira mi lectura de tarot con Arcana ✨ diana-arcana.vercel.app" }); } catch {} };
+    comp.onclick = async () => { try { await navigator.share({ files: [file], title: "Mi lectura de Diana Arcana", text: "Mira mi lectura de tarot con Arcano ✨ diana-arcana.vercel.app" }); } catch {} };
     caja.append(comp);
   }
   boton.after(caja);
@@ -1398,7 +1398,7 @@ function mostrarBaraja(b) {
   const n = b.posiciones.length, elegidas = [];
   const box = document.createElement("div"); box.className = "baraja"; box.setAttribute("aria-label", "Mazo barajado: elige tus cartas");
   const t = document.createElement("h3"); t.textContent = n === 1 ? "Elige tu carta" : `Elige ${n} cartas`;
-  const guia = document.createElement("p"); guia.className = "guia"; guia.textContent = "Arcana está barajando…";
+  const guia = document.createElement("p"); guia.className = "guia"; guia.textContent = "Arcano está barajando…";
   const fan = document.createElement("div"); fan.className = "abanico barajando";
   const total = b.cartas.length;
   b.cartas.forEach((c, i) => {
@@ -1422,7 +1422,7 @@ function mostrarBaraja(b) {
     fan.appendChild(d);
   });
   function actualizar() {
-    if (elegidas.length >= n) { guia.textContent = "Tus cartas están elegidas. Arcana las está revelando…"; return; }
+    if (elegidas.length >= n) { guia.textContent = "Tus cartas están elegidas. Arcano las está revelando…"; return; }
     guia.innerHTML = "";
     const k = elegidas.length;
     guia.append(n === 1 ? "Toca la carta que te llame" : `Carta ${k + 1} de ${n}: `);
@@ -1569,7 +1569,7 @@ function mostrarSuerte() {
     const otra = el("button", { type: "button", class: "principal", text: "✦ Hacer otra tirada" });
     otra.onclick = () => { salir(); send({ texto: "Quiero hacer otra tirada.", visible: "✦ Quiero hacer otra tirada" }); };
     const url = `${location.origin}/?ref=${miCodigo}`;
-    const compartir = el("a", { class: "wa", href: "https://wa.me/?text=" + encodeURIComponent(`Mi carta de la suerte de hoy es ${nombre} ✨ «${texto}» Descubre la tuya con Arcana, la asistente de Diana: ${url}`), target: "_blank", rel: "noopener", text: "Mándale tu suerte de hoy por WhatsApp" });
+    const compartir = el("a", { class: "wa", href: "https://wa.me/?text=" + encodeURIComponent(`Mi carta de la suerte de hoy es ${nombre} ✨ «${texto}» Descubre la tuya con Arcano, el asistente de Diana: ${url}`), target: "_blank", rel: "noopener", text: "Mándale tu suerte de hoy por WhatsApp" });
     const volver = el("button", { type: "button", class: "volver", text: "Volver a mi lectura" }); volver.onclick = salir;
     acc.replaceChildren(otra, compartir, volver);
   }
@@ -1691,7 +1691,7 @@ function ampliarCarta(c) {
         caps.append(sm, b, texto);
         ultimo = { titulo, carta: c.carta, posicion: c.posicion };
         if (c.posicion && lectura && lectura.cartas) {
-          const ex = document.createElement("button"); ex.type = "button"; ex.className = "explorar"; ex.textContent = "✦ Explorar esto con Arcana";
+          const ex = document.createElement("button"); ex.type = "button"; ex.className = "explorar"; ex.textContent = "✦ Explorar esto con Arcano";
           ex.onclick = (ev) => { ev.stopPropagation(); ultimo = null; z.remove(); explorarSimbolo(titulo, c); };
           caps.appendChild(ex);
         }
@@ -1701,10 +1701,10 @@ function ampliarCarta(c) {
       capa.appendChild(h);
     });
     pintarCuenta(); z.appendChild(cuenta); z.classList.add("extra");
-    // Al cerrar, Arcana sugiere profundizar en el último símbolo que tocó (sin gastar IA hasta que ella acepte).
+    // Al cerrar, Arcano sugiere profundizar en el último símbolo que tocó (sin gastar IA hasta que ella acepte).
     z._sugerir = () => { if (ultimo && c.posicion && lectura && lectura.cartas) sugerirSimbolo(ultimo.titulo, c); };
   }
-  // Capa 2: invitación a profundizar con Arcana en esta carta.
+  // Capa 2: invitación a profundizar con Arcano en esta carta.
   if (c.posicion && lectura && lectura.cartas) {
     const o = document.createElement("button"); o.type = "button"; o.className = "oculto";
     o.textContent = `✦ Descubrir el mensaje oculto de ${c.carta} en tu situación`;
@@ -1726,7 +1726,7 @@ function begin(conVoz) {
   started = true;
   // Sin sesión: primero crea su cuenta o entra (una sola tarjeta).
   if (cuentasActivas && !cuenta) {
-    const bienvenida = "Te doy la bienvenida a este espacio sagrado. Soy Arcana, la asistente virtual de Diana. Antes de abrir las cartas, crea tu cuenta: así tus lecturas te esperan en cualquier equipo.";
+    const bienvenida = "Te doy la bienvenida a este espacio sagrado. Soy Arcano, el asistente virtual de Diana. Antes de abrir las cartas, crea tu cuenta: así tus lecturas te esperan en cualquier equipo.";
     addMsg("a", bienvenida); if (conVoz) hablar(bienvenida);
     mostrarIngreso(() => { reiniciarChat(); begin(conVoz); }, yaTuvoCuenta() ? "entrar" : "crear");
     pintarFaq(); return;
@@ -1799,7 +1799,7 @@ async function send(auto) {
   if (auto && auto.alEnviar) auto.alEnviar();
   if (!auto) { box.value = ""; autosize(); clearPhoto(); }
   busy = true; sendBtn.disabled = true;
-  const bubble = addMsg("a thinking", img ? "Arcana está mirando tus cartas…" : "Arcana está pensando…");
+  const bubble = addMsg("a thinking", img ? "Arcano está mirando tus cartas…" : "Arcano está pensando…");
   try {
     const r = await fetch("/api/chat", {
       method: "POST", headers: conSesion({ "Content-Type": "application/json" }),
@@ -1820,9 +1820,9 @@ async function send(auto) {
     if (j.miCuenta) ponerCuenta(j.miCuenta); else if (j.perfil && !cuenta) guardarPerfil(j.perfil);
     if (lectura && lectura.cartas && !j.baraja) setTimeout(revelarPendientes, 8000); // tiempo para que ella misma las voltee
     // La nota interna (cartas sacadas, carta astral) viaja en el historial pero no se muestra.
-    // La imagen solo viaja una vez: en el historial queda una nota para que Arcana no crea que no llegó.
-    if (img) entradaUsuario.content = "[Aquí envié la foto de mi tirada. Arcana la vio y la describió en su respuesta siguiente; la imagen ya no se vuelve a adjuntar.] " + entradaUsuario.content;
-    historial.push({ role: "assistant", content: j.text + (j.memo ? "\n\n[Nota interna de Arcana, no visible para la persona]\n" + j.memo : "") });
+    // La imagen solo viaja una vez: en el historial queda una nota para que Arcano no crea que no llegó.
+    if (img) entradaUsuario.content = "[Aquí envié la foto de mi tirada. Arcano la vio y la describió en su respuesta siguiente; la imagen ya no se vuelve a adjuntar.] " + entradaUsuario.content;
+    historial.push({ role: "assistant", content: j.text + (j.memo ? "\n\n[Nota interna de Arcano, no visible para la persona]\n" + j.memo : "") });
     addReplay(bubble, j.text);
     if (img) lectura = { nombre: "Tu tirada con tu propio mazo", cartas: null, foto: img.url, textos: [] };
     if (lectura && !j.baraja && !j.suscripcion) { lectura.textos.push(j.text); actualizarHistorial(); if (j.text.length > 160) { botonPdf(bubble); if (!lectura.opinion) { lectura.opinion = true; mostrarOpinion(bubble); recordarLectura(j.text); prepararSuerte(bubble.nextElementSibling && bubble.nextElementSibling.classList.contains("opinion") ? bubble.nextElementSibling : bubble); } if (/✦/.test(j.text) && !bubble.querySelector(".lc-gancho")) botonGancho(bubble); } }
@@ -1869,7 +1869,7 @@ async function leerEnVivo(r, bubble) {
     if (done) break;
   }
   if (cuadro) cancelAnimationFrame(cuadro);
-  return { j: fin || { error: "Se cortó la conexión mientras Arcana escribía. Vuelve a enviar tu mensaje." }, st: fin ? st : 502 };
+  return { j: fin || { error: "Se cortó la conexión mientras Arcano escribía. Vuelve a enviar tu mensaje." }, st: fin ? st : 502 };
 }
 function autosize() { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 140) + "px"; }
 function clearPhoto() { pendingImage = null; photo.value = ""; $("preview").hidden = true; }
@@ -1883,7 +1883,7 @@ function el(tag, attrs, ...hijos) {
 }
 function enlaceWhatsapp(datos, referencia, nombre) {
   if (!datos.whatsapp) return null;
-  const msg = `Hola Diana, envío mi comprobante de la suscripción a Arcana. Referencia: ${referencia}${nombre ? ". Nombre: " + nombre : ""}.`;
+  const msg = `Hola Diana, envío mi comprobante de la suscripción a Arcano. Referencia: ${referencia}${nombre ? ". Nombre: " + nombre : ""}.`;
   return el("a", { class: "btn wa", href: `https://wa.me/${datos.whatsapp}?text=${encodeURIComponent(msg)}`, target: "_blank", rel: "noopener", text: "Enviar comprobante por WhatsApp" });
 }
 // Tras la activación: quita el aviso y retoma la consulta con un mensaje (el servidor revisa el plan).
@@ -1959,7 +1959,7 @@ function mostrarSuscripcion(datos, cardExistente) {
     ya.onclick = () => formularioAcceso(card, datos);
     card.replaceChildren(
       el("h2", { text: datos.agotado ? "Tu plan ya se completó" : "Tus consultas gratis ya se usaron" }),
-      el("p", { text: datos.agotado ? "Usaste todas las tiradas de tu plan. Renueva para seguir consultando con Arcana: tarot, carta astral, rituales y registros akáshicos." : "Sigue consultando con Arcana: tarot, carta astral, rituales y registros akáshicos." }), f, ...(cuenta ? [] : [ya]));
+      el("p", { text: datos.agotado ? "Usaste todas las tiradas de tu plan. Renueva para seguir consultando con Arcano: tarot, carta astral, rituales y registros akáshicos." : "Sigue consultando con Arcano: tarot, carta astral, rituales y registros akáshicos." }), f, ...(cuenta ? [] : [ya]));
   }
   if (!cardExistente) { log.querySelectorAll(".paywall").forEach((x) => x.remove()); log.appendChild(card); log.scrollTop = log.scrollHeight; }
 }

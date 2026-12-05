@@ -1,9 +1,9 @@
-// Voz natural de Arcana con Azure (Servicios de voz). GET: ¿está activa? POST { texto } -> audio MP3.
+// Voz natural de Arcano con Azure (Servicios de voz). GET: ¿está activa? POST { texto } -> audio MP3.
 // La clave vive solo en Vercel (AZURE_SPEECH_KEY, AZURE_SPEECH_REGION). Si falta o falla, la app usa la voz del teléfono.
 import * as cu from "../lib/cuentas.js";
 import { leerCuerpo, ipDe } from "../lib/acceso.js";
 
-const VOZ = process.env.AZURE_VOZ || "es-EC-AndreaNeural";     // voz femenina de Ecuador
+const VOZ = process.env.AZURE_VOZ || "es-CL-LorenzoNeural";     // voz masculina (Chile), elegida por Diana
 const VELOCIDAD = process.env.AZURE_VELOCIDAD || "-6%";         // un poco más pausada, tono sereno
 const MAX_TEXTO = 1200;                                          // letras por pedido (la app manda la lectura por partes)
 const TOPE_DIA = Number(process.env.VOZ_LETRAS_DIA || 40000);    // letras por persona al día (~15 lecturas largas)
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   const n = u && u.d === hoy ? u.n : 0;
   if (n + texto.length > TOPE_DIA) return res.status(429).json({ error: "Tope diario de voz" });
   uso.set(quien, { d: hoy, n: n + texto.length }); if (uso.size > 20000) uso.clear();
-  const ssml = `<speak version="1.0" xml:lang="es-EC" xmlns="http://www.w3.org/2001/10/synthesis"><voice name="${VOZ}"><prosody rate="${VELOCIDAD}">${xml(texto)}</prosody></voice></speak>`;
+  const ssml = `<speak version="1.0" xml:lang="${VOZ.slice(0, 5)}" xmlns="http://www.w3.org/2001/10/synthesis"><voice name="${VOZ}"><prosody rate="${VELOCIDAD}">${xml(texto)}</prosody></voice></speak>`;
   const region = String(process.env.AZURE_SPEECH_REGION).trim();
   try {
     const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {

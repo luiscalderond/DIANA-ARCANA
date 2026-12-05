@@ -1,4 +1,4 @@
-// POST /api/chat — conversa con Arcana (Claude) desde la web.
+// POST /api/chat — conversa con Arcano (Claude) desde la web.
 // La clave ANTHROPIC_API_KEY vive solo en Vercel (variables de entorno), nunca en el navegador.
 import Anthropic from "@anthropic-ai/sdk";
 import { betaTool } from "@anthropic-ai/sdk/helpers/beta/json-schema";
@@ -20,7 +20,7 @@ import { publica } from "./cuenta.js";
 function textoParaGuardar(historial, respuesta) {
   const lista = (Array.isArray(historial) ? historial : []).slice(-60).map((m) => {
     let t = typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.filter((b) => b && b.type === "text").map((b) => b.text).join("\n") : "";
-    t = t.split("\n\n[Nota interna de Arcana")[0].replace(/^\[Aquí envié la foto de mi tirada\.[^\]]*\]\s*/, "📷 (foto de la tirada) ");
+    t = t.split(/\n\n\[Nota interna de Arcan[ao]/)[0].replace(/^\[Aquí envié la foto de mi tirada\.[^\]]*\]\s*/, "📷 (foto de la tirada) ");
     return { r: m.role === "assistant" ? "a" : "u", t: t.slice(0, 4000) };
   });
   lista.push({ r: "a", t: String(respuesta || "").slice(0, 6000) });
@@ -30,7 +30,7 @@ function textoParaGuardar(historial, respuesta) {
 const client = new Anthropic();
 
 const MAX_MENSAJES = 40;           // turnos que se aceptan por consulta
-const MAX_CARACTERES = 4000;       // por mensaje de Arcana (incluye notas internas)
+const MAX_CARACTERES = 4000;       // por mensaje de Arcano (incluye notas internas)
 const MAX_CARACTERES_CLIENTA = 1200; // por mensaje de la clienta: textos enormes encarecen cada consulta
 const MAX_IMAGEN = 3_500_000;      // bytes en base64
 const LIMITE_DIARIO = Number(process.env.LIMITE_DIARIO || 250); // mensajes por persona por día
@@ -65,7 +65,7 @@ function limpiarHistorial(mensajes, perfil, nombre, visitaHoy = 1) {
   }
   while (out.length && out[0].role === "assistant") out.shift();
   if (!out.length || out[out.length - 1].role !== "user") return null;
-  // La conversación arranca con el saludo fijo de Arcana que la clienta ve en pantalla.
+  // La conversación arranca con el saludo fijo de Arcano que la clienta ve en pantalla.
   if (perfil) return [{ role: "user", content: `Hola. [Datos guardados en la cuenta de esta persona: ${perfil.nombre}, que nació el ${perfil.fecha} en ${perfil.ciudad}. Ya te los dio en una visita anterior: no se los vuelvas a pedir. Ya conoce su signo y su número de vida: no se los vuelvas a describir ni a presentar; úsalos solo dentro de una lectura si aportan algo.${notaOtros(perfil.otros)}${notaLecturas(perfil.lecturas)}]` + notaNatal(perfil.fecha) }, { role: "assistant", content: saludoDelDia(perfil, new Date(), visitaHoy) }, ...out];
   if (nombre) return [{ role: "user", content: `Hola. [Esta persona ya creó su cuenta: se llama ${nombre}. No le pidas el nombre; pídele solo su fecha y la ciudad donde nació, y guárdalas con guardar_datos.]` }, { role: "assistant", content: saludoNuevo(nombre) }, ...out];
   return [{ role: "user", content: "Hola" }, { role: "assistant", content: SALUDO }, ...out];
@@ -107,7 +107,7 @@ export default async function handler(req, res) {
     const rev = await revisarMensaje({ dispositivo, ip });
     if (!rev.ok && rev.motivo === "dia") return res.status(429).json({ error: "Por hoy ya conversamos mucho. Vuelve mañana y seguimos con tu lectura." });
     if (!rev.ok) return res.status(402).json({ suscripcion: true, pendiente: rev.pendiente, agotado: rev.agotado || undefined, ...datosDeposito() });
-    // Con un plan activo, Arcana debe saber que ya puede seguir aunque antes en la conversación se haya bloqueado.
+    // Con un plan activo, Arcano debe saber que ya puede seguir aunque antes en la conversación se haya bloqueado.
     if (rev.plan && ultimo && ultimo.role === "user" && typeof ultimo.content === "string") ultimo.content += `\n\n[Nota del sistema: la persona tiene activo su plan "${rev.plan}" con tiradas disponibles. Si antes en esta conversación se le dijo que no tenía consultas, eso ya cambió: continúa normalmente y usa las herramientas.]`;
   } catch (e) { console.error("Revisar mensaje", e); }
   // Cada tirada o servicio gasta una consulta (como máximo una por mensaje). Se cobra al empezarlo.
@@ -214,7 +214,7 @@ export default async function handler(req, res) {
       type: "object",
       properties: {
         tipo: { type: "string", enum: Object.keys(TIRADAS), description: "Tirada elegida" },
-        mazo_propio: { type: "boolean", description: "true si la persona usará su propio mazo; false si Arcana hará la tirada virtual" },
+        mazo_propio: { type: "boolean", description: "true si la persona usará su propio mazo; false si Arcano hará la tirada virtual" },
       },
       required: ["tipo", "mazo_propio"],
       additionalProperties: false,
@@ -299,7 +299,7 @@ export default async function handler(req, res) {
     },
   });
 
-  // Respuesta en vivo: el texto llega a la pantalla mientras Arcana escribe (una línea JSON por fragmento).
+  // Respuesta en vivo: el texto llega a la pantalla mientras Arcano escribe (una línea JSON por fragmento).
   const enVivo = body.stream === true;
   let enviado = false;
   const enviar = (o) => { if (!enviado) { enviado = true; res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" }); } res.write(JSON.stringify(o) + "\n"); };
@@ -336,7 +336,7 @@ export default async function handler(req, res) {
       return responder(200, { text: "Prefiero no responder a eso. ¿Te acompaño con una lectura de tarot, tu carta astral o un ritual?" });
     }
     const text = final.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").replace(/[*#_`]/g, "").trim();
-    // Garantía: con mazo propio, en el paso de colocar las cartas el diagrama siempre aparece, aunque Arcana olvide pedirlo.
+    // Garantía: con mazo propio, en el paso de colocar las cartas el diagrama siempre aparece, aunque Arcano olvide pedirlo.
     const pidioColocar = typeof ultimo.content === "string" && /directo al Paso \d+: Coloca las cartas/.test(ultimo.content);
     if (!dibujo && (/paso\s*3|coloca/i.test(text) || pidioColocar)) {
       const textos = [...mensajes.map((m) => (typeof m.content === "string" ? m.content : "")), memo];
@@ -357,7 +357,7 @@ export default async function handler(req, res) {
     if (error instanceof Anthropic.AuthenticationError) return responder(500, { error: "La clave de Anthropic no es válida. Revisa la configuración en Vercel." });
     if (error instanceof Anthropic.APIError) {
       console.error("Anthropic", error.status, error.message);
-      return responder(502, { error: "Arcana no pudo responder ahora. Intenta de nuevo en un momento." });
+      return responder(502, { error: "Arcano no pudo responder ahora. Intenta de nuevo en un momento." });
     }
     console.error("Error inesperado", error);
     return responder(500, { error: "Algo salió mal. Intenta de nuevo." });

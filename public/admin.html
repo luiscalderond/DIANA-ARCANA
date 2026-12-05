@@ -70,7 +70,7 @@ a{color:var(--candle)}
     </div>
     <div class="card" style="margin-bottom:14px">
       <b>Modo prueba</b>
-      <p>Deja tu cuenta libre para probar Arcana sin suscribirte, en cualquier equipo. Primero entra al chat con tu cuenta en este mismo navegador.</p>
+      <p>Deja tu cuenta libre para probar Arcano sin suscribirte, en cualquier equipo. Primero entra al chat con tu cuenta en este mismo navegador.</p>
       <div class="fila"><button type="button" id="probar">Activar mi cuenta para pruebas</button></div>
     </div>
     <p id="resumen" style="margin-bottom:12px"></p>
@@ -206,7 +206,7 @@ function pintarConversaciones() {
       for (const m of c.mensajes) {
         const p = document.createElement("p"); p.style.whiteSpace = "pre-wrap"; p.style.margin = "8px 0 0"; p.style.padding = "8px 12px"; p.style.borderRadius = "10px";
         p.style.background = m.r === "u" ? "var(--veil)" : "transparent"; p.style.color = "var(--ink)"; p.style.border = m.r === "a" ? "1px solid var(--veil)" : "0";
-        const b = document.createElement("b"); b.textContent = m.r === "u" ? "Clienta: " : "Arcana: "; b.style.fontSize = "13px"; b.style.color = m.r === "u" ? "var(--rose)" : "var(--candle)";
+        const b = document.createElement("b"); b.textContent = m.r === "u" ? "Clienta: " : "Arcano: "; b.style.fontSize = "13px"; b.style.color = m.r === "u" ? "var(--rose)" : "var(--candle)";
         p.append(b, m.t); d.appendChild(p);
       }
     });
@@ -292,7 +292,7 @@ function pintarInforme(f) {
   const ul = mk("ul"); const li = (t) => ul.append(mk("li", null, t));
   li(`${f.personas.total} cuentas en total. De las ${f.personas.nuevas} nuevas, ${f.personas.conDatos} ya dieron su fecha de nacimiento.`);
   li(`${f.tiradas.consultantes} personas hicieron tiradas${f.tiradas.porPersona ? ` (promedio ${f.tiradas.porPersona} por persona)` : ""}; ${f.tiradas.repiten} hicieron más de una.`);
-  li(`${f.conversacion.mensajes} mensajes a Arcana en ${f.conversacion.conversaciones} conversaciones` + (f.conversacion.horaPico != null ? `; la hora con más movimiento fue las ${f.conversacion.horaPico}:00.` : "."));
+  li(`${f.conversacion.mensajes} mensajes a Arcano en ${f.conversacion.conversaciones} conversaciones` + (f.conversacion.horaPico != null ? `; la hora con más movimiento fue las ${f.conversacion.horaPico}:00.` : "."));
   li(`Planes: ${f.ventas.pedidos} pedidos nuevos, ${f.ventas.activadas} activados, ${f.ventas.pendientes} esperando tu confirmación, ${f.ventas.vigentes} vigentes ahora.`);
   if (f.opiniones.promedioAnt != null && f.opiniones.promedio != null) li(`Calificación: ${f.opiniones.promedio} ★ esta semana frente a ${f.opiniones.promedioAnt} ★ la anterior.`);
   c.append(ul);

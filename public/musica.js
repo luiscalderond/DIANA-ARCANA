@@ -1,6 +1,6 @@
 // Música ambiental generada en el navegador (Web Audio): colchón suave, campanitas en escala
 // pentatónica y un cuenco tibetano de vez en cuando. Sin archivos ni derechos de autor.
-// Baja sola cuando Arcana habla y se calla mientras el micrófono escucha.
+// Baja sola cuando Arcano habla y se calla mientras el micrófono escucha.
 window.Musica = (() => {
   let ac = null, master = null, encendida = false, timers = [], micActivo = false;
   const VOL = 0.22;

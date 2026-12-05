@@ -1,11 +1,11 @@
 # Diana Arcana
 
-Web de Diana Arcana con **Arcana**, la asistente virtual que lee tarot, calcula la carta astral, crea rituales y lee registros akáshicos.
+Web de Diana Arcana con **Arcano**, el asistente virtual que lee tarot, calcula la carta astral, crea rituales y lee registros akáshicos.
 
 - `public/index.html`: página de inicio.
-- `public/arcana.html`: conversación con Arcana (voz, micrófono, foto de la tirada y tirada virtual).
+- `public/arcana.html`: conversación con Arcano (voz, micrófono, foto de la tirada y tirada virtual).
 - `api/chat.js`: servidor que habla con Claude. La clave de Anthropic vive solo aquí.
-- `lib/prompt.js`: instrucciones de Arcana (su forma de hablar y sus reglas). Edita este archivo para cambiar cómo lee.
+- `lib/prompt.js`: instrucciones de Arcano (su forma de hablar y sus reglas). Edita este archivo para cambiar cómo lee.
 - `lib/astro.js`: cálculo de la carta astral (planetas, Ascendente, Medio Cielo, casas por signo entero).
 - `lib/mazo.js`: mazo Rider-Waite de 78 cartas y la tirada virtual.
 - `lib/acceso.js`, `lib/db.js`, `api/suscribir.js`, `api/acceder.js`: consultas gratis y planes (24 horas y semanal).
@@ -25,7 +25,7 @@ Cada vez que se sube un cambio a GitHub, Vercel publica la nueva versión sola.
 
 ## Suscripción
 
-Cada persona tiene 3 consultas gratis. Cada tirada, carta astral, ritual o lectura de registros akáshicos gasta una consulta; conversar no gasta. Planes: pase de 24 horas ($1.99, hasta 4 tiradas, referencia DD-) o semanal ($4.99, hasta 10 tiradas en 7 días, referencia DS-). Las referencias DA- antiguas (mensual) siguen funcionando con hasta 30 tiradas. El panel activa 24 horas o 7 días según la referencia. En la cuarta, Arcana pide un plan: la persona llena nombre, teléfono y email, recibe la cuenta para depositar y un código de referencia, y envía el comprobante por WhatsApp. Diana entra a `/admin.html`, busca la referencia y pulsa **Activar**. Si la persona cambia de celular o navegador, usa "Ya soy suscriptora" con su email y teléfono.
+Cada persona tiene 3 consultas gratis. Cada tirada, carta astral, ritual o lectura de registros akáshicos gasta una consulta; conversar no gasta. Planes: pase de 24 horas ($1.99, hasta 4 tiradas, referencia DD-) o semanal ($4.99, hasta 10 tiradas en 7 días, referencia DS-). Las referencias DA- antiguas (mensual) siguen funcionando con hasta 30 tiradas. El panel activa 24 horas o 7 días según la referencia. En la cuarta, Arcano pide un plan: la persona llena nombre, teléfono y email, recibe la cuenta para depositar y un código de referencia, y envía el comprobante por WhatsApp. Diana entra a `/admin.html`, busca la referencia y pulsa **Activar**. Si la persona cambia de celular o navegador, usa "Ya soy suscriptora" con su email y teléfono.
 
 Variables de entorno en Vercel:
 

@@ -95,7 +95,7 @@ export default async function handler(req, res) {
       await vincularPlanAnterior(legado || "", c).catch(() => {});
       // Aviso al celular de Diana (solo nombre, sin teléfono: viaja por un servicio externo).
       const [n1, n2] = nombre.split(/\s+/);
-      despues(avisarDiana("✨ Nueva clienta en Arcana", `${n1}${n2 ? " " + n2[0] + "." : ""} acaba de crear su perfil. Ábrela en tu panel para ver sus datos.`).catch(() => {}));
+      despues(avisarDiana("✨ Nueva clienta en Arcano", `${n1}${n2 ? " " + n2[0] + "." : ""} acaba de crear su perfil. Ábrela en tu panel para ver sus datos.`).catch(() => {}));
       return res.status(200).json({ token: await cu.abrirSesion(c.id), cuenta: publica(c) });
     }
     if (b.accion === "ayuda") return res.status(200).json({ whatsapp: whatsappDiana() });
