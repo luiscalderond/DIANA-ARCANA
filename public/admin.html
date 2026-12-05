@@ -19,6 +19,20 @@ button{border-radius:999px;border:1px solid var(--candle);background:var(--candl
 button.sec{background:transparent;color:var(--candle)}
 .card{background:var(--cloth);border:1px solid var(--veil);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
 .card b{font-size:18px}
+.informe summary{cursor:pointer;list-style:none}.informe summary::-webkit-details-marker{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--night);border:1px solid var(--veil);border-radius:12px;padding:10px 12px}
+.kpi .n{font-size:28px;font-weight:700;color:#f3d99a;line-height:1.1}.kpi .t{font-size:13px;color:var(--mist)}
+.kpi .d{font-size:12px}.kpi .d.sube{color:var(--ok)}.kpi .d.baja{color:var(--rose)}
+.inf-h{margin:14px 0 6px;font-size:15px;color:var(--candle)}
+.barras{display:grid;gap:5px}.barra{display:grid;grid-template-columns:120px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.barra i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#c99a45,#f3d99a);min-width:2px}
+.barra span:last-child{text-align:right;color:var(--mist)}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px;margin-top:6px}
+.dias div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;font-size:11px;color:var(--mist)}
+.dias i{display:block;width:70%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#f3d99a,#c99a45);min-height:2px}
+.coment{border-left:3px solid var(--candle);padding:4px 10px;margin:6px 0;font-size:14px}
+.ideas li{margin-bottom:5px}
 .est{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid}
 .est.pendiente{color:var(--candle)} .est.activa{color:var(--ok)} .est.inactiva,.est.vencida{color:var(--rose)}
 a{color:var(--candle)}
@@ -35,6 +49,11 @@ a{color:var(--candle)}
   </form>
   <p class="err" id="err"></p>
   <section id="panel" hidden>
+    <details class="card informe" id="informe" style="margin-bottom:18px" open>
+      <summary><b>📊 Informe de la semana</b></summary>
+      <div id="informeCuerpo"><p>Cargando…</p></div>
+      <div class="fila"><button class="sec" id="informeRecargar" type="button">Actualizar informe</button><button class="sec" id="informeCopiar" type="button">Copiar resumen</button></div>
+    </details>
     <div class="fila" style="margin-bottom:12px">
       <select id="filtro"><option value="">Todas</option><option value="pendiente">Pendientes</option><option value="activa">Activas</option><option value="vencida">Vencidas</option><option value="inactiva">Inactivas</option></select>
       <input id="buscar" placeholder="Buscar nombre, teléfono o referencia">
@@ -110,7 +129,7 @@ function pintar() {
 }
 async function cargar() {
   $("err").textContent = "";
-  try { const g = await api("GET"); datos = g.suscriptoras || []; pintarLibre(Boolean(g.libre)); pintarAvisos(g.avisos); $("login").hidden = true; $("panel").hidden = false; pintar(); cargarCuentas(); cargarConversaciones(); cargarOpiniones(); }
+  try { const g = await api("GET"); datos = g.suscriptoras || []; pintarLibre(Boolean(g.libre)); pintarAvisos(g.avisos); $("login").hidden = true; $("panel").hidden = false; pintar(); cargarCuentas(); cargarConversaciones(); cargarOpiniones(); cargarInforme(); }
   catch (e) { $("err").textContent = e.message; if (/Clave/.test(e.message)) { $("login").hidden = false; $("panel").hidden = true; } }
 }
 async function cargarOpiniones() {
@@ -241,6 +260,55 @@ function pintarLibre(libre) {
   b.className = libre ? "" : "sec";
   b.onclick = async () => { b.disabled = true; try { const j = await api("POST", { accion: "modo_libre", libre: !libre }); pintarLibre(j.libre); } catch (e) { $("err").textContent = e.message; } b.disabled = false; };
 }
+// Informe de la semana (datos reales de Supabase, sin IA).
+let resumenInforme = "";
+async function cargarInforme() {
+  const c = $("informeCuerpo"); c.textContent = "Calculando…";
+  try {
+    const r = await fetch("/api/admin?ver=informe", { headers: { "x-admin-clave": clave } }); const j = await r.json();
+    if (!r.ok || !j.informe) throw new Error(j.error || "No se pudo calcular.");
+    pintarInforme(j.informe);
+  } catch (e) { c.textContent = e.message; }
+}
+function pintarInforme(f) {
+  const c = $("informeCuerpo"); c.replaceChildren();
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const fecha = (d) => new Date(d + "T12:00:00").toLocaleDateString("es-EC", { day: "numeric", month: "short" });
+  const dif = (p) => p == null ? null : p > 0 ? `▲ ${p}% vs semana anterior` : p < 0 ? `▼ ${Math.abs(p)}% vs semana anterior` : "= igual que la semana anterior";
+  const kpi = (n, t, p) => { const k = mk("div", "kpi"); k.append(mk("div", "n", String(n)), mk("div", "t", t)); const d = dif(p); if (d) k.append(mk("div", "d " + (p > 0 ? "sube" : p < 0 ? "baja" : ""), d)); return k; };
+  c.append(mk("p", null, `Del ${fecha(f.desde)} al ${fecha(f.hasta)}.` + (f.libre ? " ⚠️ El modo libre está encendido: no hubo cobros." : "")));
+  const ks = mk("div", "kpis");
+  ks.append(kpi(f.personas.nuevas, "personas nuevas", f.personas.cambio), kpi(f.personas.activas, "personas que entraron"), kpi(f.tiradas.total, "tiradas hechas", f.tiradas.cambio),
+    kpi(f.opiniones.promedio != null ? f.opiniones.promedio + " ★" : "—", `calificación (${f.opiniones.total} opiniones)`), kpi("$" + f.ventas.ingresos.toFixed(2), `ventas (${f.ventas.activadas} planes)`), kpi("≈ $" + f.costoIA.toFixed(2), "costo de IA estimado"));
+  c.append(ks);
+  c.append(mk("div", "inf-h", "Tiradas por día"));
+  const max = Math.max(1, ...f.porDia.map((d) => d.tiradas)), dias = mk("div", "dias");
+  for (const d of f.porDia) { const col = mk("div"); const b = mk("i"); b.style.height = (d.tiradas / max * 85) + "%"; col.append(mk("span", null, String(d.tiradas)), b, mk("span", null, new Date(d.dia + "T12:00:00").toLocaleDateString("es-EC", { weekday: "short" }))); dias.append(col); }
+  c.append(dias);
+  const barras = (titulo, filas) => { if (!filas.length) return; c.append(mk("div", "inf-h", titulo)); const m = Math.max(1, ...filas.map((x) => x[1])), g = mk("div", "barras"); for (const [n, v] of filas) { const r = mk("div", "barra"); const i = mk("i"); i.style.width = (v / m * 100) + "%"; const w = mk("span"); w.append(i); r.append(mk("span", null, n), w, mk("span", null, String(v))); g.append(r); } c.append(g); };
+  barras("Tiradas más pedidas", f.tiradas.porTipo.map((t) => [t.nombre, t.total]));
+  barras("¿A qué hora escriben? (mensajes)", f.conversacion.franjas.map((x) => [x.nombre, x.mensajes]));
+  c.append(mk("div", "inf-h", "Detalle"));
+  const ul = mk("ul"); const li = (t) => ul.append(mk("li", null, t));
+  li(`${f.personas.total} cuentas en total. De las ${f.personas.nuevas} nuevas, ${f.personas.conDatos} ya dieron su fecha de nacimiento.`);
+  li(`${f.tiradas.consultantes} personas hicieron tiradas${f.tiradas.porPersona ? ` (promedio ${f.tiradas.porPersona} por persona)` : ""}; ${f.tiradas.repiten} hicieron más de una.`);
+  li(`${f.conversacion.mensajes} mensajes a Arcana en ${f.conversacion.conversaciones} conversaciones` + (f.conversacion.horaPico != null ? `; la hora con más movimiento fue las ${f.conversacion.horaPico}:00.` : "."));
+  li(`Planes: ${f.ventas.pedidos} pedidos nuevos, ${f.ventas.activadas} activados, ${f.ventas.pendientes} esperando tu confirmación, ${f.ventas.vigentes} vigentes ahora.`);
+  if (f.opiniones.promedioAnt != null && f.opiniones.promedio != null) li(`Calificación: ${f.opiniones.promedio} ★ esta semana frente a ${f.opiniones.promedioAnt} ★ la anterior.`);
+  c.append(ul);
+  if (f.opiniones.comentarios.length) { c.append(mk("div", "inf-h", "Lo que dijeron")); for (const o of f.opiniones.comentarios) c.append(mk("div", "coment", `${"★".repeat(o.estrellas)} «${o.texto}»${o.tirada ? " · " + o.tirada : ""}`)); }
+  const ideas = [];
+  if (f.libre) ideas.push("El modo libre sigue encendido. Cuando termines las pruebas, apágalo para empezar a vender.");
+  if (f.ventas.pendientes) ideas.push(`Tienes ${f.ventas.pendientes} plan(es) por confirmar: revisa los depósitos y actívalos.`);
+  if (f.personas.nuevas && f.tiradas.consultantes < f.personas.nuevas / 2) ideas.push("Muchas personas crean su cuenta pero no llegan a la tirada: conviene revisar el primer mensaje.");
+  if (f.conversacion.horaPico != null) ideas.push(`Publica en redes un poco antes de las ${f.conversacion.horaPico}:00, la hora en que más escriben.`);
+  if (f.opiniones.promedio != null && f.opiniones.promedio < 4) ideas.push("La calificación está por debajo de 4 ★: lee los comentarios para ver qué mejorar.");
+  if (ideas.length) { c.append(mk("div", "inf-h", "Sugerencias")); const u = mk("ul", "ideas"); ideas.forEach((t) => u.append(mk("li", null, t))); c.append(u); }
+  if (f.faltan) c.append(mk("p", null, "Algunas tablas no respondieron; el informe puede estar incompleto."));
+  resumenInforme = `Informe Diana Arcana (${fecha(f.desde)} – ${fecha(f.hasta)})\n• Personas nuevas: ${f.personas.nuevas}\n• Tiradas: ${f.tiradas.total}\n• Calificación: ${f.opiniones.promedio ?? "—"} ★ (${f.opiniones.total})\n• Planes activados: ${f.ventas.activadas} ($${f.ventas.ingresos.toFixed(2)})\n• Costo IA estimado: $${f.costoIA.toFixed(2)}`;
+}
+$("informeRecargar").onclick = cargarInforme;
+$("informeCopiar").onclick = async () => { try { await navigator.clipboard.writeText(resumenInforme); $("informeCopiar").textContent = "✓ Copiado"; setTimeout(() => { $("informeCopiar").textContent = "Copiar resumen"; }, 1800); } catch {} };
 $("filtro").onchange = pintar; $("buscar").oninput = pintar; $("recargar").onclick = cargar;
 if (clave) cargar();
 </script>

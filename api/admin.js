@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import * as db from "../lib/db.js";
 import { leerCuerpo, PLANES, planDeReferencia, premiarReferida, modoLibre, ponerModoLibre } from "../lib/acceso.js";
 import * as cu from "../lib/cuentas.js";
+import { informeSemanal } from "../lib/informe.js";
 import { canalAvisos, crearCanalAvisos, avisarDiana } from "../lib/avisos.js";
 
 function autorizado(req) {
@@ -28,6 +29,7 @@ export default async function handler(req, res) {
       try { await db.borrarConversacionesViejas().catch(() => {}); return res.status(200).json({ conversaciones: await db.listarConversaciones() }); }
       catch (e) { return res.status(200).json({ conversaciones: [], aviso: "Falta crear la tabla de conversaciones en Supabase (conversaciones.sql)." }); }
     }
+    if (req.method === "GET" && /[?&]ver=informe/.test(req.url || "")) return res.status(200).json({ informe: await informeSemanal() });
     if (req.method === "GET" && /[?&]ver=opiniones/.test(req.url || "")) {
       try { return res.status(200).json({ opiniones: await db.listarOpiniones() }); }
       catch (e) { return res.status(200).json({ opiniones: [], aviso: "Falta crear la tabla de opiniones en Supabase (supabase/esquema.sql)." }); }
