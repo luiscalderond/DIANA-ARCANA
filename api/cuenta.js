@@ -72,8 +72,8 @@ export default async function handler(req, res) {
       if (!email) return res.status(400).json({ error: "Escribe tu WhatsApp, por ejemplo 0991234567." });
       if (b.accion === "ingresar") {
         const r = await cu.verificarIngreso(email, clave);
-        if (r && r.bloqueada) return res.status(423).json({ error: "Por seguridad pausamos esta cuenta 30 minutos tras varios intentos. Si olvidaste tu PIN, escríbele a Diana y te da uno nuevo.", whatsapp: whatsappDiana() });
-        if (!r) { fallos.set(k, (fallos.get(k) || 0) + 1); if (fallos.size > 5000) fallos.clear(); return res.status(401).json({ error: "El WhatsApp o el PIN no coinciden." }); }
+        if (r && r.bloqueada) return res.status(423).json({ error: "Por seguridad pausamos esta cuenta 30 minutos tras varios intentos. Si olvidaste tu clave, escríbele a Diana y te da una nueva.", whatsapp: whatsappDiana() });
+        if (!r) { fallos.set(k, (fallos.get(k) || 0) + 1); if (fallos.size > 5000) fallos.clear(); return res.status(401).json({ error: "El WhatsApp o la clave no coinciden." }); }
         await vincularPlanAnterior(String(b.legado || ""), r).catch(() => {});
         return res.status(200).json({ token: await cu.abrirSesion(r.id), cuenta: publica(r) });
       }
@@ -84,10 +84,10 @@ export default async function handler(req, res) {
       const fecha = limpio(b.fecha, 20), ciudad = limpio(b.ciudad, 60);
       if (nombre.length < 3 || !nombre.includes(" ")) return res.status(400).json({ error: "Escribe tu nombre y apellido." });
       if (!tel) return res.status(400).json({ error: "Escribe un WhatsApp válido, por ejemplo 0991234567." });
-      if (!/^\d{4}$/.test(clave)) return res.status(400).json({ error: "Tu PIN debe tener 4 números." });
+      if (!/^\d{4}$/.test(clave)) return res.status(400).json({ error: "Tu clave numérica debe tener 4 dígitos." });
       if (fecha && !buscarFecha(fecha)) return res.status(400).json({ error: "Escribe tu fecha de nacimiento, por ejemplo 03/03/1990." });
       if (b.acepto !== true) return res.status(400).json({ error: "Necesitamos tu autorización para guardar tus datos." });
-      if (await cu.buscarCuentaPorEmail(email)) return res.status(409).json({ error: "Ese WhatsApp ya tiene cuenta. Toca «Ya tengo cuenta» y entra con tu PIN." });
+      if (await cu.buscarCuentaPorEmail(email)) return res.status(409).json({ error: "Ese WhatsApp ya tiene cuenta. Toca «Ya tengo cuenta» y entra con tu clave numérica." });
       const legado = idValido(b.legado) ? String(b.legado) : null;
       if (legado && (await cu.contarCuentasDeEquipo(legado)) >= MAX_CUENTAS_POR_EQUIPO) return res.status(429).json({ error: "Desde este equipo ya se crearon varias cuentas. Entra con una de ellas." });
       altas.set(kd, (altas.get(kd) || 0) + 1); if (altas.size > 5000) altas.clear();

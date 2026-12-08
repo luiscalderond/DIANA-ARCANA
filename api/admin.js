@@ -45,10 +45,10 @@ export default async function handler(req, res) {
     // Cambiar la contraseña de una clienta que la olvidó (se le cierran las sesiones abiertas).
     if (b.accion === "clave") {
       const clave = String(b.clave || "");
-      if (!/^\d{4}$/.test(clave) && clave.length < 6) return res.status(400).json({ error: "El PIN nuevo debe tener 4 números." });
+      if (!/^\d{4}$/.test(clave) && clave.length < 6) return res.status(400).json({ error: "La clave nueva debe tener 4 dígitos." });
       if (!/^[0-9a-f-]{36}$/i.test(String(b.cuentaId || ""))) return res.status(400).json({ error: "Cuenta no válida." });
       await cu.cambiarClave(b.cuentaId, clave);
-      return res.status(200).json({ ok: true, aviso: "Listo, cuenta desbloqueada. Envíale el PIN nuevo por WhatsApp." });
+      return res.status(200).json({ ok: true, aviso: "Listo, cuenta desbloqueada. Envíale la clave nueva por WhatsApp." });
     }
     // Limpiar datos mezclados: borra fecha, ciudad, personas y resúmenes de lecturas (Arcano los vuelve a pedir), o elimina la cuenta.
     if (b.accion === "borrar_nacimiento" || b.accion === "eliminar") {

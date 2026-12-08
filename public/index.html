@@ -594,9 +594,9 @@ document.getElementById('agendaForm').addEventListener('submit', function(e){
       const pest = nodo("div", { className: "pestanas" });
       [["crear", "Es mi primera vez"], ["entrar", "Ya tengo cuenta"]].forEach(([m, txt]) => { const b = nodo("button", { type: "button", textContent: txt }); b.setAttribute("aria-selected", String(m === modo)); b.onclick = () => formulario(m); pest.append(b); });
       const f = nodo("form", {});
-      if (modo === "crear") f.append(campo("Tu nombre y apellido", { type: "text", name: "nombre", required: true, autocomplete: "name" }), campo("Tu WhatsApp", { type: "tel", name: "telefono", required: true, autocomplete: "tel", placeholder: "0991234567" }), pin("Crea un PIN de 4 números"),
+      if (modo === "crear") f.append(campo("Tu nombre y apellido", { type: "text", name: "nombre", required: true, autocomplete: "name" }), campo("Tu WhatsApp", { type: "tel", name: "telefono", required: true, autocomplete: "tel", placeholder: "0991234567" }), pin("Crea tu clave numérica de 4 dígitos"),
         nodo("label", { className: "check" }, Object.assign(document.createElement("input"), { type: "checkbox", name: "acepto", required: true, checked: true }), "Acepto que Diana guarde mis datos y mis lecturas de forma privada."));
-      else f.append(campo("Tu WhatsApp", { type: "tel", name: "telefono", required: true, autocomplete: "tel", placeholder: "0991234567", value: tel || "" }), pin("Tu PIN"));
+      else f.append(campo("Tu WhatsApp", { type: "tel", name: "telefono", required: true, autocomplete: "tel", placeholder: "0991234567", value: tel || "" }), pin("Tu clave numérica de 4 dígitos"));
       const boton = nodo("button", { type: "submit", className: "btn btn-gold", textContent: modo === "crear" ? "✦ Crear mi perfil" : "Entrar ✦" });
       f.append(err, boton);
       f.onsubmit = async (e) => {
@@ -609,10 +609,10 @@ document.getElementById('agendaForm').addEventListener('submit', function(e){
         if (r && r.ok && j.token) { try { localStorage.setItem("arcana-token", j.token); localStorage.setItem("arcana-ya-tuvo-cuenta", "1"); } catch {} return saludar(j.cuenta ? j.cuenta.nombre : fd.get("nombre") || "", modo === "crear"); }
         err.textContent = j.error || "No hay conexión. Intenta de nuevo.";
         if (r && r.status === 409) setTimeout(() => formulario("entrar", fd.get("telefono")), 1800);
-        if (j.whatsapp) f.append(nodo("a", { className: "linkbtn", href: `https://wa.me/${j.whatsapp}?text=${encodeURIComponent("Hola Diana, olvidé el PIN de mi cuenta de Arcano. Mi WhatsApp es " + (fd.get("telefono") || ""))}`, target: "_blank", rel: "noopener", textContent: "Escribir a Diana por WhatsApp" }));
+        if (j.whatsapp) f.append(nodo("a", { className: "linkbtn", href: `https://wa.me/${j.whatsapp}?text=${encodeURIComponent("Hola Diana, olvidé la clave de mi cuenta de Arcano. Mi WhatsApp es " + (fd.get("telefono") || ""))}`, target: "_blank", rel: "noopener", textContent: "Escribir a Diana por WhatsApp" }));
       };
       const luego = nodo("button", { type: "button", className: "linkbtn", textContent: "Ahora no, solo quiero mirar" }); luego.onclick = cerrarPortal;
-      caja.replaceChildren(nodo("h2", { textContent: modo === "crear" ? "Crea tu perfil" : "Qué bueno verte de nuevo" }), nodo("p", { textContent: modo === "crear" ? "Solo 3 datos y tus lecturas te esperan en cualquier celular." : "Entra con tu WhatsApp y tu PIN." }), pest, f, luego);
+      caja.replaceChildren(nodo("h2", { textContent: modo === "crear" ? "Crea tu perfil" : "Qué bueno verte de nuevo" }), nodo("p", { textContent: modo === "crear" ? "Solo 3 datos y tus lecturas te esperan en cualquier celular." : "Entra con tu WhatsApp y tu clave numérica." }), pest, f, luego);
     }
     document.getElementById("entrar").onclick = async () => {
       Musica.iniciar();

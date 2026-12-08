@@ -737,7 +737,7 @@ function mostrarIngreso(alEntrar, modo) {
       const f = el("form", {},
         campo("Tu nombre y apellido", { type: "text", name: "nombre", required: "", autocomplete: "name" }),
         campo("Tu WhatsApp", { type: "tel", name: "telefono", required: "", autocomplete: "tel", placeholder: "0991234567" }),
-        campoPin("Crea un PIN de 4 números"),
+        campoPin("Crea tu clave numérica de 4 dígitos"),
         el("label", { class: "check" }, el("input", { type: "checkbox", name: "acepto", required: "", checked: "" }), "Acepto que Diana guarde mis datos y mis lecturas de forma privada."));
       enviar(f, "✦ Empezar mi consulta", async (fd) => {
         const { r, j } = await pedirCuenta({ accion: "registrar", nombre: fd.get("nombre"), telefono: fd.get("telefono"), clave: fd.get("clave"), acepto: fd.get("acepto") === "on" });
@@ -747,24 +747,24 @@ function mostrarIngreso(alEntrar, modo) {
       });
       card.replaceChildren(el("h2", { text: "Tu espacio con Arcano" }), el("p", { text: "Solo 3 datos, y tus lecturas te esperan en cualquier celular." }), pestanas("crear"), f);
     } else if (m === "entrar") {
-      const f = el("form", {}, campo("Tu WhatsApp", { type: "tel", name: "telefono", required: "", autocomplete: "tel", placeholder: "0991234567", value: valor || "" }), campoPin("Tu PIN"));
+      const f = el("form", {}, campo("Tu WhatsApp", { type: "tel", name: "telefono", required: "", autocomplete: "tel", placeholder: "0991234567", value: valor || "" }), campoPin("Tu clave numérica de 4 dígitos"));
       enviar(f, "Entrar", async (fd) => {
         const { r, j } = await pedirCuenta({ accion: "ingresar", telefono: fd.get("telefono"), clave: fd.get("clave") });
         if (r && r.ok) return listo(j);
         err.textContent = j.error || "No hay conexión. Intenta de nuevo.";
         if (j.whatsapp) f.append(enlaceAyuda(j.whatsapp, fd.get("telefono")));
       });
-      const olvido = el("button", { class: "linkbtn", type: "button", text: "¿Olvidaste tu PIN?" });
+      const olvido = el("button", { class: "linkbtn", type: "button", text: "¿Olvidaste tu clave?" });
       olvido.onclick = async () => {
         const { j } = await pedirCuenta({ accion: "ayuda" });
-        olvido.replaceWith(el("p", { text: "Escríbele a Diana y te da un PIN nuevo en un momento." }), enlaceAyuda(j.whatsapp || "", f.querySelector("input[name=telefono]").value));
+        olvido.replaceWith(el("p", { text: "Escríbele a Diana y te da una clave nueva en un momento." }), enlaceAyuda(j.whatsapp || "", f.querySelector("input[name=telefono]").value));
       };
       card.replaceChildren(el("h2", { text: "Qué bueno verte de nuevo" }), pestanas("entrar"), f, olvido);
     }
   }
   function enlaceAyuda(n, tel) {
     if (!n) return el("p", { text: "Escríbele a Diana por WhatsApp para recuperar tu cuenta." });
-    return el("a", { class: "btn wa", href: `https://wa.me/${n}?text=${encodeURIComponent("Hola Diana, olvidé el PIN de mi cuenta de Arcano. Mi WhatsApp es " + (tel || ""))}`, target: "_blank", rel: "noopener", text: "Escribir a Diana por WhatsApp" });
+    return el("a", { class: "btn wa", href: `https://wa.me/${n}?text=${encodeURIComponent("Hola Diana, olvidé la clave de mi cuenta de Arcano. Mi WhatsApp es " + (tel || ""))}`, target: "_blank", rel: "noopener", text: "Escribir a Diana por WhatsApp" });
   }
   pintar(modo || "crear");
   log.appendChild(card); log.scrollTop = log.scrollHeight;
