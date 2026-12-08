@@ -399,7 +399,21 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 /* Computador: aprovechar el ancho de la pantalla */
 .zona{flex:1;min-height:0;display:flex;gap:22px}.zona .log{min-width:0}
 .mesa-fija{flex:0 0 44%;align-self:stretch;overflow-y:auto;padding-block:20px;display:flex;flex-direction:column}
-.mesa-fija .titulo-mesa{margin:0 0 4px;text-align:center;font:700 12px var(--body);letter-spacing:.28em;color:var(--candle);text-transform:uppercase}
+.mesa-barra{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex:none}
+.mesa-tabs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.mesa-tab{flex:none;border:1px solid var(--veil);background:rgba(33,26,46,.7);color:var(--mist);border-radius:999px;padding:5px 12px;font:600 12px var(--body);letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.mesa-tab:hover{color:var(--ink);border-color:var(--candle)}
+.mesa-tab.activa{background:var(--candle);border-color:var(--candle);color:var(--night)}
+.mesa-acciones{display:flex;gap:6px;flex:none}
+.mesa-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--veil);background:rgba(33,26,46,.7);color:var(--candle);font-size:16px;cursor:pointer;display:grid;place-items:center}
+.mesa-btn:hover{border-color:var(--candle);background:rgba(217,180,106,.15)}
+.mesa-contenido{flex:1;min-height:0;display:flex;flex-direction:column}
+.mesa-fija .spread.fuera,.mesa-fija[hidden],.abrir-mesa[hidden]{display:none!important}
+.mesa-fija.completa{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at center,rgba(38,26,58,.98),rgba(14,11,22,.99));padding:22px max(28px,4vw);flex-basis:auto}
+.mesa-fija.completa .mantel-leyenda{max-width:900px;margin-inline:auto}
+.abrir-mesa{position:fixed;right:0;top:45%;z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;border:1px solid var(--candle);border-right:0;border-radius:14px 0 0 14px;background:rgba(33,26,46,.92);color:var(--candle);font:600 12px var(--body);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.abrir-mesa span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.12em}
+.abrir-mesa:hover{background:rgba(217,180,106,.18)}
 .mesa-fija .spread{flex:none;margin:0}
 .zona:has(.mesa-fija:not([hidden])) .msg{max-width:94%}
 @media (min-width:1024px){.app{max-width:min(1240px,94vw)}body{font-size:17px}.msg{max-width:78%}.msg.lectura-card{max-width:92%}.msg img{max-width:320px;max-height:320px}}
@@ -434,6 +448,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
     </div>
   </div>
   <aside class="mesa-fija" id="mesaFija" aria-label="Tu tirada" hidden></aside>
+  <button class="abrir-mesa" id="abrirMesa" type="button" hidden aria-label="Abrir el panel de tu tirada">🃏<span>Ver mi tirada</span></button>
   </div>
 
   <div class="bar">
@@ -501,7 +516,7 @@ function perfilParaEnviar() {
   const { nombre, fecha, ciudad, otros, lecturas } = perfil;
   return { nombre, fecha, ciudad, otros, lecturas: (lecturas || []).slice(0, 5) };
 }
-function reiniciarChat() { callar(); historial.length = 0; consulta = nuevoId(); started = false; clearPhoto(); log.replaceChildren(); $("mesaFija").replaceChildren(); $("mesaFija").hidden = true; borrarEstado(); }
+function reiniciarChat() { callar(); historial.length = 0; consulta = nuevoId(); started = false; clearPhoto(); log.replaceChildren(); vaciarMesa(); borrarEstado(); }
 // La consulta en curso se guarda en el teléfono: si el celular cierra la página (al abrir la cámara o cambiar de app), se recupera sola.
 let vistos = [];
 const ESTADO = "arcana-estado", ESTADO_HORAS = 12;
@@ -1327,16 +1342,57 @@ function opcionesPdf(boton, { blob, archivo }) {
   if (boton.classList.contains("ir")) boton.hidden = true; // en la barra flotante, las opciones toman su lugar
 }
 // En computador la tirada queda fija a un costado mientras se lee; en el celular va dentro del chat.
-const anchoPC = matchMedia("(min-width:1100px)"), mesaFija = $("mesaFija");
+// Panel interactivo: se cierra y se vuelve a abrir, se expande a pantalla completa y guarda todas las tiradas de la consulta.
+const anchoPC = matchMedia("(min-width:1100px)"), mesaFija = $("mesaFija"), abrirMesa = $("abrirMesa");
+const mesa = { tiradas: [], actual: -1, cerrada: false };
+const mesaBarra = document.createElement("div"); mesaBarra.className = "mesa-barra";
+const mesaTabs = document.createElement("div"); mesaTabs.className = "mesa-tabs"; mesaTabs.setAttribute("role", "tablist");
+const mesaExpandir = document.createElement("button"); mesaExpandir.type = "button"; mesaExpandir.className = "mesa-btn"; mesaExpandir.title = "Pantalla completa"; mesaExpandir.setAttribute("aria-label", "Ver la tirada en pantalla completa"); mesaExpandir.textContent = "⛶";
+const mesaCerrar = document.createElement("button"); mesaCerrar.type = "button"; mesaCerrar.className = "mesa-btn"; mesaCerrar.title = "Cerrar panel"; mesaCerrar.setAttribute("aria-label", "Cerrar el panel de la tirada"); mesaCerrar.textContent = "✕";
+const mesaContenido = document.createElement("div"); mesaContenido.className = "mesa-contenido";
+const mesaAcciones = document.createElement("div"); mesaAcciones.className = "mesa-acciones"; mesaAcciones.append(mesaExpandir, mesaCerrar);
+mesaBarra.append(mesaTabs, mesaAcciones); mesaFija.append(mesaBarra, mesaContenido);
+function ajustarZoom() {
+  // En pantalla completa la mesa crece hasta llenar el espacio disponible.
+  mesa.tiradas.forEach((t) => { const m = t.s.querySelector(".mesa-cartas"); if (m) m.style.zoom = ""; });
+  if (!mesaFija.classList.contains("completa")) return;
+  const t = mesa.tiradas[mesa.actual]; const m = t && t.s.querySelector(".mesa-cartas"); if (!m) return;
+  const z = Math.min((innerWidth - 120) / m.offsetWidth, (innerHeight - 230) / m.offsetHeight, 2.4);
+  if (z > 1.05) m.style.zoom = z.toFixed(2);
+}
+function pintarMesa() {
+  const hay = anchoPC.matches && mesa.tiradas.length > 0;
+  mesaFija.hidden = !hay || mesa.cerrada; abrirMesa.hidden = !hay || !mesa.cerrada;
+  if (!hay) { mesaFija.classList.remove("completa"); return; }
+  mesaTabs.replaceChildren(...mesa.tiradas.map((t, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "mesa-tab" + (i === mesa.actual ? " activa" : "");
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === mesa.actual);
+    b.textContent = mesa.tiradas.length > 1 ? `${i + 1}. ${t.nombre}` : t.nombre;
+    b.onclick = () => { mesa.actual = i; pintarMesa(); };
+    return b;
+  }));
+  mesa.tiradas.forEach((t, i) => t.s.classList.toggle("fuera", i !== mesa.actual));
+  const ex = mesaFija.classList.contains("completa");
+  mesaExpandir.textContent = ex ? "🗗" : "⛶"; mesaExpandir.title = ex ? "Volver al panel" : "Pantalla completa";
+  mesaExpandir.setAttribute("aria-label", ex ? "Volver al panel lateral" : "Ver la tirada en pantalla completa");
+  ajustarZoom();
+}
 function colocarTirada(s) {
   if (anchoPC.matches) {
-    const t = document.createElement("p"); t.className = "titulo-mesa"; t.textContent = lectura && lectura.nombre ? lectura.nombre : "Tu tirada";
-    mesaFija.replaceChildren(t, s); mesaFija.hidden = false;
+    mesa.tiradas.push({ nombre: (lectura && lectura.nombre) || "Tu tirada", s });
+    mesa.actual = mesa.tiradas.length - 1; mesa.cerrada = false;
+    mesaContenido.appendChild(s); pintarMesa();
   } else { log.appendChild(s); log.scrollTop = log.scrollHeight; }
 }
+function vaciarMesa() { mesa.tiradas = []; mesa.actual = -1; mesa.cerrada = false; mesaContenido.replaceChildren(); mesaFija.classList.remove("completa"); pintarMesa(); }
+mesaCerrar.onclick = () => { mesaFija.classList.remove("completa"); mesa.cerrada = true; pintarMesa(); };
+abrirMesa.onclick = () => { mesa.cerrada = false; pintarMesa(); };
+mesaExpandir.onclick = () => { mesaFija.classList.toggle("completa"); pintarMesa(); };
+addEventListener("keydown", (e) => { if (e.key === "Escape" && mesaFija.classList.contains("completa")) { mesaFija.classList.remove("completa"); pintarMesa(); } });
+addEventListener("resize", () => { if (mesaFija.classList.contains("completa")) ajustarZoom(); });
 anchoPC.addEventListener("change", () => {
-  const s = mesaFija.querySelector(".spread");
-  if (!anchoPC.matches && s) { log.appendChild(s); mesaFija.replaceChildren(); mesaFija.hidden = true; }
+  if (!anchoPC.matches) { mesa.tiradas.forEach((t) => { t.s.classList.remove("fuera"); log.appendChild(t.s); }); mesa.tiradas = []; mesa.actual = -1; }
+  pintarMesa();
 });
 function mostrarCartas(cartas, restaurada) {
   if (!restaurada) vistos.push({ k: "cartas", d: cartas });
@@ -1356,7 +1412,7 @@ function mostrarCartas(cartas, restaurada) {
     s.classList.add("mantel-tirada");
     const gx = 1.14, gy = 1.06, prop = 527 / 300;
     const ancho = Math.max(...cartas.map((c) => c.lugar.x)) * gx + 1, alto = Math.max(...cartas.map((c) => c.lugar.y)) * gy + 1;
-    const disponible = anchoPC.matches ? Math.max(300, Math.min(innerWidth, 1380) * 0.44 - 30) : Math.max(240, Math.min(log.clientWidth || 360, 620) - 40);
+    const disponible = anchoPC.matches ? Math.max(300, ((document.querySelector(".app").clientWidth || 1200) - 54) * 0.44 - 44) : Math.max(240, Math.min(log.clientWidth || 360, 620) - 40);
     const w = Math.min(anchoPC.matches ? 120 : 92, disponible / ancho, (anchoPC.matches ? Math.max(360, innerHeight - 430) : 470) / (alto * prop)), h = w * prop;
     tam = { w, h, gx, gy };
     mesaCartas = document.createElement("div"); mesaCartas.className = "mesa-cartas";
