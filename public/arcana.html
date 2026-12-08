@@ -26,9 +26,11 @@ header{background:rgba(22,18,31,.72);-webkit-backdrop-filter:blur(8px);backdrop-
 .who{flex:1;min-width:0}
 .who b{font-family:var(--display);font-size:24px;font-weight:600;display:block;line-height:1.1}
 .who small{color:var(--mist);font-size:13px;white-space:nowrap}
+header .hist-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--candle);border-radius:999px;padding:5px 12px;font-size:14px;background:rgba(217,180,106,.1)}header .hist-btn[hidden]{display:none}
+.historial-acceso{display:flex;justify-content:center;margin-top:10px}
 .hbtn{font-size:20px;width:36px;height:36px;border:1px solid var(--veil);border-radius:50%;display:inline-grid;place-items:center}
 .hbtn[aria-pressed="false"]{opacity:.45}
-@media (max-width:480px){header .linkbtn:not(.hbtn){font-size:12px}.who b{font-size:21px}header{gap:6px;flex-wrap:nowrap}header .avatar{display:none}.hbtn{width:32px;height:32px;font-size:17px;flex:none}.who small{display:block;overflow:hidden;text-overflow:ellipsis}.tiradas-badge{padding:3px 8px!important}}
+@media (max-width:480px){header .hist-btn{padding:3px 10px;gap:5px;font-size:12px;flex:none}header .linkbtn:not(.hbtn){font-size:12px}.who b{font-size:21px}header{gap:6px;flex-wrap:nowrap}header .avatar{display:none}.hbtn{width:32px;height:32px;font-size:17px;flex:none}.who small{display:block;overflow:hidden;text-overflow:ellipsis}.tiradas-badge{padding:3px 8px!important}}
 textarea,button{font:inherit}
 .log{flex:1;overflow-y:auto;padding-block:20px;display:flex;flex-direction:column;gap:14px;min-height:0}
 .msg{max-width:88%;padding:12px 16px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -226,6 +228,7 @@ textarea,button{font:inherit}
 .historial .texto{display:flex;flex-direction:column;gap:12px;line-height:1.55}
 .historial .acc{display:grid;gap:8px;margin-top:6px}.historial .acc .btn{justify-content:center}
 .historial .btn.sec{background:transparent;color:var(--candle)}
+@media (min-width:900px){.historial{align-items:center}.historial .hoja{width:min(820px,92vw);max-height:86vh;border-radius:18px;border-bottom:1px solid var(--candle)}}
 .msg.en-vivo::after{content:"▍";color:var(--candle);animation:parpadeo 1s steps(2) infinite;margin-left:2px}
 @keyframes parpadeo{50%{opacity:0}}
 .plan .empezar{justify-content:center;font-size:16px}
@@ -418,6 +421,8 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .zona:has(.mesa-fija:not([hidden])) .msg{max-width:94%}
 @media (min-width:1024px){.app{max-width:min(1240px,94vw)}body{font-size:17px}.msg{max-width:78%}.msg.lectura-card{max-width:92%}.msg img{max-width:320px;max-height:320px}}
 @media (min-width:1500px){.app{max-width:1380px}body{font-size:18px}}
+/* Celular: segunda fila en la cabecera para Nueva consulta, tiradas y Mis tiradas */
+@media (max-width:480px){header{flex-wrap:wrap!important;row-gap:8px;padding-block:10px}header .who{flex:1 1 auto;min-width:0}header::after{content:"";order:4;flex-basis:100%}#nueva,#tiradasBadge,#historial{order:5}header .hbtn{order:2}#historial{margin-left:auto}}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -432,7 +437,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
     <div class="who"><b>Arcano</b><small>Asistente virtual de Diana</small></div>
     <button class="linkbtn" id="nueva" type="button">✦ Nueva consulta</button>
     <button class="linkbtn tiradas-badge" id="tiradasBadge" type="button" hidden></button>
-    <button class="linkbtn hbtn" id="historial" type="button" aria-label="Mi historial de lecturas" title="Mi historial" hidden><span aria-hidden="true">📖</span></button>
+    <button class="linkbtn hist-btn" id="historial" type="button" aria-label="Mis tiradas anteriores" title="Mis tiradas anteriores" hidden><span aria-hidden="true">📖</span><span class="txt">Mis tiradas</span></button>
     <button class="linkbtn hbtn" id="musica" type="button" aria-pressed="false" aria-label="Música relajante" title="Música relajante"><span aria-hidden="true">🎵</span></button>
     <button class="linkbtn hbtn" id="mute" type="button" aria-pressed="true" aria-label="Voz de Arcano" title="Voz de Arcano"><span aria-hidden="true">🔊</span></button>
   </header>
@@ -605,7 +610,7 @@ async function mostrarHistorial() {
   }
   const cerrar = el("button", { type: "button", class: "cerrar", "aria-label": "Cerrar", text: "✕" }); cerrar.onclick = () => panel.remove();
   const cuerpo = el("div", { class: "cuerpo" }, el("p", { class: "sub", text: "Cargando tus lecturas…" }));
-  panel.replaceChildren(el("div", { class: "hoja" }, el("div", { class: "cab" }, el("h2", { text: "📖 Mi historial" }), cerrar), cuerpo));
+  panel.replaceChildren(el("div", { class: "hoja" }, el("div", { class: "cab" }, el("h2", { text: "📖 Mis tiradas anteriores" }), cerrar), cuerpo));
   const r = await fetch("/api/cuenta?ver=historial", { headers: conSesion() }).catch(() => null);
   const j = r ? await r.json().catch(() => ({})) : {};
   if (!r || !r.ok) { cuerpo.replaceChildren(el("p", { class: "sub", text: j.error || "No hay conexión. Intenta de nuevo." })); return; }
@@ -1350,7 +1355,9 @@ const mesaTabs = document.createElement("div"); mesaTabs.className = "mesa-tabs"
 const mesaExpandir = document.createElement("button"); mesaExpandir.type = "button"; mesaExpandir.className = "mesa-btn"; mesaExpandir.title = "Pantalla completa"; mesaExpandir.setAttribute("aria-label", "Ver la tirada en pantalla completa"); mesaExpandir.textContent = "⛶";
 const mesaCerrar = document.createElement("button"); mesaCerrar.type = "button"; mesaCerrar.className = "mesa-btn"; mesaCerrar.title = "Cerrar panel"; mesaCerrar.setAttribute("aria-label", "Cerrar el panel de la tirada"); mesaCerrar.textContent = "✕";
 const mesaContenido = document.createElement("div"); mesaContenido.className = "mesa-contenido";
-const mesaAcciones = document.createElement("div"); mesaAcciones.className = "mesa-acciones"; mesaAcciones.append(mesaExpandir, mesaCerrar);
+const mesaHist = document.createElement("button"); mesaHist.type = "button"; mesaHist.className = "mesa-btn"; mesaHist.title = "Tiradas anteriores (Mi historial)"; mesaHist.setAttribute("aria-label", "Ver mis tiradas anteriores"); mesaHist.textContent = "📖";
+mesaHist.onclick = () => { mesaFija.classList.remove("completa"); pintarMesa(); mostrarHistorial(); };
+const mesaAcciones = document.createElement("div"); mesaAcciones.className = "mesa-acciones"; mesaAcciones.append(mesaHist, mesaExpandir, mesaCerrar);
 mesaBarra.append(mesaTabs, mesaAcciones); mesaFija.append(mesaBarra, mesaContenido);
 function ajustarZoom() {
   // En pantalla completa la mesa crece hasta llenar el espacio disponible.
@@ -1361,7 +1368,7 @@ function ajustarZoom() {
   if (z > 1.05) m.style.zoom = z.toFixed(2);
 }
 function pintarMesa() {
-  const hay = anchoPC.matches && mesa.tiradas.length > 0;
+  const hay = anchoPC.matches && mesa.tiradas.length > 0; mesaHist.hidden = !cuenta;
   mesaFija.hidden = !hay || mesa.cerrada; abrirMesa.hidden = !hay || !mesa.cerrada;
   if (!hay) { mesaFija.classList.remove("completa"); return; }
   mesaTabs.replaceChildren(...mesa.tiradas.map((t, i) => {
@@ -1681,6 +1688,11 @@ function mostrarOpinion(despuesDe) {
   };
   box.append(t, sub, est, ta, env, err);
   despuesDe.after(box);
+  if (cuenta) {
+    const acceso = document.createElement("div"); acceso.className = "historial-acceso";
+    const hb = document.createElement("button"); hb.type = "button"; hb.className = "linkbtn"; hb.textContent = "📖 Ver mis tiradas anteriores"; hb.onclick = mostrarHistorial;
+    acceso.append(hb); box.after(acceso);
+  }
 }
 function mostrarPlan(pl) {
   const box = document.createElement("div"); box.className = "plan"; box.setAttribute("aria-label", "Pasos de tu consulta");
@@ -1835,7 +1847,7 @@ function begin(conVoz) {
     const no = document.createElement("button"); no.type = "button"; no.className = "linkbtn";
     no.textContent = `¿No eres ${cuenta.nombre.split(/\s+/)[0]}? Cerrar sesión`;
     no.onclick = cerrarSesion;
-    const hist = document.createElement("button"); hist.type = "button"; hist.className = "linkbtn"; hist.textContent = "📖 Mi historial"; hist.onclick = mostrarHistorial;
+    const hist = document.createElement("button"); hist.type = "button"; hist.className = "linkbtn"; hist.textContent = "📖 Mis tiradas anteriores"; hist.onclick = mostrarHistorial;
     opciones.append(hist, no); d.appendChild(opciones);
     const lt = lineaTiradas(); if (lt) d.insertBefore(lt, opciones);
   } else if (perfil && perfil.nombre) {
