@@ -397,6 +397,11 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 }
 @media (prefers-reduced-motion:reduce){.suerte .oro::after{animation:none}.suerte .giro .in{transition:none}.suerte .mota,.suerte .rastro{display:none}}
 /* Computador: aprovechar el ancho de la pantalla */
+.zona{flex:1;min-height:0;display:flex;gap:22px}.zona .log{min-width:0}
+.mesa-fija{flex:0 0 44%;align-self:stretch;overflow-y:auto;padding-block:20px;display:flex;flex-direction:column}
+.mesa-fija .titulo-mesa{margin:0 0 4px;text-align:center;font:700 12px var(--body);letter-spacing:.28em;color:var(--candle);text-transform:uppercase}
+.mesa-fija .spread{flex:none;margin:0}
+.zona:has(.mesa-fija:not([hidden])) .msg{max-width:94%}
 @media (min-width:1024px){.app{max-width:min(1240px,94vw)}body{font-size:17px}.msg{max-width:78%}.msg.lectura-card{max-width:92%}.msg img{max-width:320px;max-height:320px}}
 @media (min-width:1500px){.app{max-width:1380px}body{font-size:18px}}
 </style>
@@ -418,6 +423,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
     <button class="linkbtn hbtn" id="mute" type="button" aria-pressed="true" aria-label="Voz de Arcano" title="Voz de Arcano"><span aria-hidden="true">🔊</span></button>
   </header>
 
+  <div class="zona">
   <div class="log" id="log" aria-live="polite">
     <div class="welcome" id="welcome">
       <span class="eyebrow">Diana Arcana</span>
@@ -426,6 +432,8 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
       <button class="btn" id="start" type="button">Entrar ✦</button>
       <small class="nota-musica">🎵 Con música relajante. Puedes quitarla arriba con 🎵.</small>
     </div>
+  </div>
+  <aside class="mesa-fija" id="mesaFija" aria-label="Tu tirada" hidden></aside>
   </div>
 
   <div class="bar">
@@ -493,7 +501,7 @@ function perfilParaEnviar() {
   const { nombre, fecha, ciudad, otros, lecturas } = perfil;
   return { nombre, fecha, ciudad, otros, lecturas: (lecturas || []).slice(0, 5) };
 }
-function reiniciarChat() { callar(); historial.length = 0; consulta = nuevoId(); started = false; clearPhoto(); log.replaceChildren(); borrarEstado(); }
+function reiniciarChat() { callar(); historial.length = 0; consulta = nuevoId(); started = false; clearPhoto(); log.replaceChildren(); $("mesaFija").replaceChildren(); $("mesaFija").hidden = true; borrarEstado(); }
 // La consulta en curso se guarda en el teléfono: si el celular cierra la página (al abrir la cámara o cambiar de app), se recupera sola.
 let vistos = [];
 const ESTADO = "arcana-estado", ESTADO_HORAS = 12;
@@ -1318,6 +1326,18 @@ function opcionesPdf(boton, { blob, archivo }) {
   boton.after(caja);
   if (boton.classList.contains("ir")) boton.hidden = true; // en la barra flotante, las opciones toman su lugar
 }
+// En computador la tirada queda fija a un costado mientras se lee; en el celular va dentro del chat.
+const anchoPC = matchMedia("(min-width:1100px)"), mesaFija = $("mesaFija");
+function colocarTirada(s) {
+  if (anchoPC.matches) {
+    const t = document.createElement("p"); t.className = "titulo-mesa"; t.textContent = lectura && lectura.nombre ? lectura.nombre : "Tu tirada";
+    mesaFija.replaceChildren(t, s); mesaFija.hidden = false;
+  } else { log.appendChild(s); log.scrollTop = log.scrollHeight; }
+}
+anchoPC.addEventListener("change", () => {
+  const s = mesaFija.querySelector(".spread");
+  if (!anchoPC.matches && s) { log.appendChild(s); mesaFija.replaceChildren(); mesaFija.hidden = true; }
+});
 function mostrarCartas(cartas, restaurada) {
   if (!restaurada) vistos.push({ k: "cartas", d: cartas });
   pdfCerrado = false; if (pdfFlota) pdfFlota.classList.remove("ver");
@@ -1336,8 +1356,8 @@ function mostrarCartas(cartas, restaurada) {
     s.classList.add("mantel-tirada");
     const gx = 1.14, gy = 1.06, prop = 527 / 300;
     const ancho = Math.max(...cartas.map((c) => c.lugar.x)) * gx + 1, alto = Math.max(...cartas.map((c) => c.lugar.y)) * gy + 1;
-    const disponible = Math.max(240, Math.min(log.clientWidth || 360, innerWidth >= 1024 ? 900 : 620) - 40);
-    const w = Math.min(92, disponible / ancho, 470 / (alto * prop)), h = w * prop;
+    const disponible = anchoPC.matches ? Math.max(300, Math.min(innerWidth, 1380) * 0.44 - 30) : Math.max(240, Math.min(log.clientWidth || 360, 620) - 40);
+    const w = Math.min(anchoPC.matches ? 120 : 92, disponible / ancho, (anchoPC.matches ? Math.max(360, innerHeight - 430) : 470) / (alto * prop)), h = w * prop;
     tam = { w, h, gx, gy };
     mesaCartas = document.createElement("div"); mesaCartas.className = "mesa-cartas";
     mesaCartas.style.width = (ancho * w) + "px"; mesaCartas.style.height = (alto * h) + "px";
@@ -1389,7 +1409,7 @@ function mostrarCartas(cartas, restaurada) {
   }
   s.addEventListener("click", () => { s.classList.remove("enfoque"); s.querySelectorAll(".card.foco").forEach((x) => x.classList.remove("foco")); });
   if (conImagen) s._pista(); else pista.remove();
-  log.appendChild(s); log.scrollTop = log.scrollHeight;
+  colocarTirada(s);
   // Si la clienta no las voltea, se revelan solas unos segundos después de llegar la lectura (o a los 20 s).
   if (conImagen && !restaurada) setTimeout(revelarPendientes, 20000);
   // En el mantel se voltean solas, una por una y en orden, para ver la tirada completa boca arriba antes de leer.
