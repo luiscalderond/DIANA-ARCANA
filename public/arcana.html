@@ -518,9 +518,21 @@ const TONOS = [
   { id: "poetico", nombre: "🌙 Poético", detalle: "Más metáforas de la luna, las estrellas y la naturaleza", ejemplo: "«Como la luna que vuelve a llenarse…»" },
   { id: "sereno", nombre: "🕊 Sereno y espiritual", detalle: "Calma profunda, invita a respirar y mirar adentro", ejemplo: "«Respira… deja que la respuesta llegue sola.»" },
 ];
-let personal = { tema: "noche", tono: "mistico" };
+const MELODIAS = [
+  { id: "tema", nombre: "✨ Según mi tema", detalle: "La melodía cambia sola con el tema que elijas" },
+  { id: "mistico", nombre: "✦ Místico", detalle: "Arpa, campanas y un tambor chamánico lejano" },
+  { id: "luna", nombre: "🌙 Luna serena", detalle: "Lenta y profunda, con cuencos tibetanos" },
+  { id: "bosque", nombre: "🌿 Bosque sagrado", detalle: "Flauta suave y grillos al anochecer" },
+  { id: "corazon", nombre: "💗 Corazón abierto", detalle: "Dulce y luminosa, para el amor propio" },
+  { id: "oceano", nombre: "🌊 Océano astral", detalle: "Olas del mar y campanas lejanas" },
+  { id: "fuego", nombre: "🔥 Fuego ritual", detalle: "Tambor marcado y crepitar de la hoguera" },
+];
+const MELODIA_DEL_TEMA = { noche: "mistico", plata: "luna", bosque: "bosque", rosa: "corazon", oceano: "oceano", fuego: "fuego" };
+const aplicarMelodia = () => { if (window.Musica && Musica.melodia) Musica.melodia(personal.melodia === "tema" ? MELODIA_DEL_TEMA[personal.tema] : personal.melodia); };
+addEventListener("load", aplicarMelodia);
+let personal = { tema: "noche", tono: "mistico", melodia: "tema" };
 try { personal = { ...personal, ...JSON.parse(localStorage.getItem("arcana-personal") || "{}") }; } catch {}
-const aplicarTema = () => { document.documentElement.dataset.tema = personal.tema; dispatchEvent(new Event("tema")); const m = document.querySelector('meta[name="theme-color"]'); const t = TEMAS.find((x) => x.id === personal.tema); if (m && t) m.content = t.c[0]; };
+const aplicarTema = () => { document.documentElement.dataset.tema = personal.tema; dispatchEvent(new Event("tema")); aplicarMelodia(); const m = document.querySelector('meta[name="theme-color"]'); const t = TEMAS.find((x) => x.id === personal.tema); if (m && t) m.content = t.c[0]; };
 aplicarTema();
 function guardarPersonal() { try { localStorage.setItem("arcana-personal", JSON.stringify(personal)); } catch {} }
 function abrirPersonalizar(pestana) {
@@ -535,11 +547,12 @@ function abrirPersonalizar(pestana) {
   const pest = document.createElement("div"); pest.className = "pest"; pest.setAttribute("role", "tablist");
   const bTemas = document.createElement("button"); bTemas.type = "button"; bTemas.textContent = "🎨 Temas";
   const bTonos = document.createElement("button"); bTonos.type = "button"; bTonos.textContent = "🗣 Tonos";
-  pest.append(bTemas, bTonos);
+  const bMel = document.createElement("button"); bMel.type = "button"; bMel.textContent = "🎵 Melodía";
+  pest.append(bTemas, bTonos, bMel);
   const cuerpo = document.createElement("div");
   const nota = document.createElement("p"); nota.className = "nota"; nota.textContent = "Tus preferencias quedan guardadas en este equipo.";
   function ver(cual) {
-    bTemas.classList.toggle("on", cual === "temas"); bTonos.classList.toggle("on", cual === "tonos");
+    bTemas.classList.toggle("on", cual === "temas"); bTonos.classList.toggle("on", cual === "tonos"); bMel.classList.toggle("on", cual === "melodia");
     const sub = document.createElement("p"); sub.className = "sub";
     const ops = document.createElement("div"); ops.className = "ops";
     if (cual === "temas") {
@@ -549,6 +562,19 @@ function abrirPersonalizar(pestana) {
         const m = document.createElement("span"); m.className = "muestra"; t.c.forEach((c) => { const i = document.createElement("i"); i.style.background = c; m.append(i); });
         const n = document.createElement("b"); n.textContent = t.nombre; const d = document.createElement("small"); d.textContent = t.detalle;
         b.append(m, n, d); b.onclick = () => { personal.tema = t.id; guardarPersonal(); aplicarTema(); ver("temas"); };
+        ops.append(b);
+      }
+    } else if (cual === "melodia") {
+      sub.textContent = "Elige la música que te acompaña. Toca una para escucharla.";
+      for (const t of MELODIAS) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "op" + (personal.melodia === t.id ? " on" : ""); b.setAttribute("aria-pressed", personal.melodia === t.id);
+        const n = document.createElement("b"); n.textContent = t.nombre; const d = document.createElement("small"); d.textContent = t.id === "tema" ? `${t.detalle} (ahora: ${MELODIAS.find((m) => m.id === MELODIA_DEL_TEMA[personal.tema]).nombre})` : t.detalle;
+        b.append(n, d);
+        b.onclick = () => {
+          personal.melodia = t.id; guardarPersonal(); aplicarMelodia();
+          if (window.Musica && !Musica.encendida()) { Musica.alternar(); }
+          ver("melodia");
+        };
         ops.append(b);
       }
     } else {
@@ -562,7 +588,7 @@ function abrirPersonalizar(pestana) {
     }
     cuerpo.replaceChildren(sub, ops);
   }
-  bTemas.onclick = () => ver("temas"); bTonos.onclick = () => ver("tonos");
+  bTemas.onclick = () => ver("temas"); bTonos.onclick = () => ver("tonos"); bMel.onclick = () => ver("melodia");
   hoja.append(cab, pest, cuerpo, nota); capa.append(hoja); document.body.append(capa);
   ver(pestana || "temas");
 }
@@ -2203,7 +2229,7 @@ if (SR) {
 revisandoCuenta.then(() => { begin.revisada = true; if (!started) restaurarEstado(); });
 </script>
 <script src="/cielo.js?v=5" defer></script>
-<script src="/musica.js?v=5"></script>
+<script src="/musica.js?v=6"></script>
 <script src="/simbolos.js?v=1" defer></script>
 </body>
 </html>
