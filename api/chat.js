@@ -2,7 +2,7 @@
 // La clave ANTHROPIC_API_KEY vive solo en Vercel (variables de entorno), nunca en el navegador.
 import Anthropic from "@anthropic-ai/sdk";
 import { betaTool } from "@anthropic-ai/sdk/helpers/beta/json-schema";
-import { SISTEMA, SALUDO, saludoDe } from "../lib/prompt.js";
+import { SISTEMA, SALUDO, saludoDe, notaTono } from "../lib/prompt.js";
 import { buscarFecha, signoSolar, numeroDeVida } from "../lib/numerologia.js";
 import { notaNatal } from "../lib/numerologia.js";
 import { buscarLugar, localAUtc, calcularCarta, resumenCarta } from "../lib/astro.js";
@@ -317,7 +317,7 @@ export default async function handler(req, res) {
       // Con foto sube el esfuerzo: reconocer las cartas con precisión importa más que la rapidez.
       output_config: { effort: img ? "medium" : "low" },
       cache_control: { type: "ephemeral" },
-      system: SISTEMA,
+      system: SISTEMA + notaTono(body.tono),
       tools: [cartaAstral, tiradaVirtual, mostrarPlan, mostrarDiagrama, iniciarServicio, guardarDatos],
       messages: mensajes,
     };

@@ -423,6 +423,35 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 @media (min-width:1500px){.app{max-width:1380px}body{font-size:18px}}
 /* Celular: segunda fila en la cabecera para Nueva consulta, tiradas y Mis tiradas */
 @media (max-width:480px){header{flex-wrap:wrap!important;row-gap:8px;padding-block:10px}header .who{flex:1 1 auto;min-width:0}header::after{content:"";order:4;flex-basis:100%}#nueva,#tiradasBadge,#historial{order:5}header .hbtn{order:2}#historial{margin-left:auto}}
+/* Personalizar: temas (colores) y tonos (manera de hablar de Arcano) */
+html[data-tema="plata"]{--night:#12151f;--cloth:#1b2030;--veil:#2a3146;--candle:#cfd8ea;--ink:#eef2f8;--mist:#a9b3c6;--rose:#9fb4d6}
+html[data-tema="bosque"]{--night:#0f1a16;--cloth:#16241f;--veil:#25392f;--candle:#d2bd72;--ink:#e9f2ec;--mist:#a8bcb1;--rose:#9cc3a8}
+html[data-tema="rosa"]{--night:#1e121a;--cloth:#2a1a25;--veil:#3d2637;--candle:#e8b0bf;--ink:#f8e9f0;--mist:#c9abba;--rose:#e39aae}
+html[data-tema="oceano"]{--night:#0b1522;--cloth:#122133;--veil:#1e3350;--candle:#86cfe0;--ink:#e8f4f8;--mist:#a3bccb;--rose:#8fb8e8}
+html[data-tema="fuego"]{--night:#1a0f0c;--cloth:#261713;--veil:#3a231b;--candle:#f0a35e;--ink:#f8ece4;--mist:#c9ad9d;--rose:#e88a6a}
+html[data-tema]:not([data-tema="noche"]) body{background:var(--night)}
+html[data-tema]:not([data-tema="noche"]) .msg.a{background:color-mix(in srgb,var(--cloth) 90%,transparent)}
+html[data-tema]:not([data-tema="noche"]) header,html[data-tema]:not([data-tema="noche"]) .bar{background:color-mix(in srgb,var(--night) 80%,transparent)}
+html[data-tema]:not([data-tema="noche"]) #cielo{opacity:.85}
+.perso{position:fixed;inset:0;z-index:70;background:rgba(6,4,12,.7);display:flex;justify-content:center;align-items:flex-end}
+.perso .hoja{background:var(--cloth);border:1px solid var(--candle);border-bottom:0;border-radius:18px 18px 0 0;width:min(640px,100%);max-height:88vh;overflow-y:auto;padding:16px 18px 24px}
+@media (min-width:900px){.perso{align-items:center}.perso .hoja{border-radius:18px;border-bottom:1px solid var(--candle)}}
+.perso .cab{display:flex;justify-content:space-between;align-items:center}
+.perso h2{margin:0;font-family:var(--display);font-size:26px;font-weight:600}
+.perso .cerrar{border:0;background:rgba(255,255,255,.08);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.perso .pest{display:flex;gap:8px;margin:14px 0}
+.perso .pest button{flex:1;border:1px solid var(--veil);background:var(--night);color:var(--mist);border-radius:999px;padding:9px 12px;font:600 15px var(--body);cursor:pointer}
+.perso .pest button.on{background:var(--candle);color:var(--night);border-color:var(--candle)}
+.perso .sub{margin:0 0 12px;color:var(--mist);font-size:14px}
+.perso .ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.perso .op{display:grid;gap:6px;text-align:left;border:1px solid var(--veil);background:var(--night);color:var(--ink);border-radius:14px;padding:12px;cursor:pointer;font:inherit;position:relative}
+.perso .op:hover{border-color:var(--candle)}
+.perso .op.on{border-color:var(--candle);box-shadow:0 0 0 2px var(--candle)}
+.perso .op.on::after{content:"✓";position:absolute;top:8px;right:10px;color:var(--candle);font-weight:700}
+.perso .op b{font-size:15px}.perso .op small{color:var(--mist);font-size:12.5px;line-height:1.35}
+.perso .muestra{display:flex;height:34px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}.perso .muestra i{flex:1}
+.perso .ejemplo{font-style:italic;color:var(--ink);opacity:.85}
+.perso .nota{margin:14px 0 0;color:var(--mist);font-size:12.5px;text-align:center}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -438,6 +467,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
     <button class="linkbtn" id="nueva" type="button">✦ Nueva consulta</button>
     <button class="linkbtn tiradas-badge" id="tiradasBadge" type="button" hidden></button>
     <button class="linkbtn hist-btn" id="historial" type="button" aria-label="Mis tiradas anteriores" title="Mis tiradas anteriores" hidden><span aria-hidden="true">📖</span><span class="txt">Mis tiradas</span></button>
+    <button class="linkbtn hbtn" id="personalizar" type="button" aria-label="Personalizar temas y tonos" title="Personalizar"><span aria-hidden="true">🎨</span></button>
     <button class="linkbtn hbtn" id="musica" type="button" aria-pressed="false" aria-label="Música relajante" title="Música relajante"><span aria-hidden="true">🎵</span></button>
     <button class="linkbtn hbtn" id="mute" type="button" aria-pressed="true" aria-label="Voz de Arcano" title="Voz de Arcano"><span aria-hidden="true">🔊</span></button>
   </header>
@@ -473,6 +503,70 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 <script>
 const SALUDO = "Te doy la bienvenida a este espacio sagrado. Soy Arcano, el asistente virtual de Diana. Las cartas y las estrellas guardan mensajes para quien llega con el corazón abierto. Para abrir tu lectura y sintonizar con tu energía, dime tus nombres y apellidos completos, tu fecha de nacimiento y la ciudad donde naciste.";
 const $ = (id) => document.getElementById(id);
+// Personalizar: tema de colores y tono con que habla Arcano (se guarda en este equipo).
+const TEMAS = [
+  { id: "noche", nombre: "Noche mística", detalle: "Violeta profundo y oro de vela", c: ["#16121f", "#2e2540", "#d9b46a", "#efe8f5"] },
+  { id: "plata", nombre: "Luna plateada", detalle: "Azul de medianoche y plata", c: ["#12151f", "#2a3146", "#cfd8ea", "#eef2f8"] },
+  { id: "bosque", nombre: "Bosque sagrado", detalle: "Verde ancestral y oro viejo", c: ["#0f1a16", "#25392f", "#d2bd72", "#e9f2ec"] },
+  { id: "rosa", nombre: "Cuarzo rosa", detalle: "Amor propio y suavidad", c: ["#1e121a", "#3d2637", "#e8b0bf", "#f8e9f0"] },
+  { id: "oceano", nombre: "Océano astral", detalle: "Aguas profundas y turquesa", c: ["#0b1522", "#1e3350", "#86cfe0", "#e8f4f8"] },
+  { id: "fuego", nombre: "Fuego sagrado", detalle: "Brasas, cobre y ámbar", c: ["#1a0f0c", "#3a231b", "#f0a35e", "#f8ece4"] },
+];
+const TONOS = [
+  { id: "mistico", nombre: "✦ Místico", detalle: "Sabio, sereno y cálido (el tono de siempre)", ejemplo: "«Las cartas guardan un mensaje para ti…»" },
+  { id: "calido", nombre: "🤍 Cálido y cercano", detalle: "Con más ternura, como alguien de confianza", ejemplo: "«Estoy aquí contigo, vamos a mirarlo juntos.»" },
+  { id: "directo", nombre: "🎯 Directo y claro", detalle: "Va al grano, frases cortas y consejos concretos", ejemplo: "«Esto es lo esencial y esto puedes hacer hoy.»" },
+  { id: "poetico", nombre: "🌙 Poético", detalle: "Más metáforas de la luna, las estrellas y la naturaleza", ejemplo: "«Como la luna que vuelve a llenarse…»" },
+  { id: "sereno", nombre: "🕊 Sereno y espiritual", detalle: "Calma profunda, invita a respirar y mirar adentro", ejemplo: "«Respira… deja que la respuesta llegue sola.»" },
+];
+let personal = { tema: "noche", tono: "mistico" };
+try { personal = { ...personal, ...JSON.parse(localStorage.getItem("arcana-personal") || "{}") }; } catch {}
+const aplicarTema = () => { document.documentElement.dataset.tema = personal.tema; const m = document.querySelector('meta[name="theme-color"]'); const t = TEMAS.find((x) => x.id === personal.tema); if (m && t) m.content = t.c[0]; };
+aplicarTema();
+function guardarPersonal() { try { localStorage.setItem("arcana-personal", JSON.stringify(personal)); } catch {} }
+function abrirPersonalizar(pestana) {
+  document.querySelector(".perso")?.remove();
+  const capa = document.createElement("div"); capa.className = "perso"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true"); capa.setAttribute("aria-label", "Personalizar");
+  capa.onclick = (e) => { if (e.target === capa) capa.remove(); };
+  const hoja = document.createElement("div"); hoja.className = "hoja";
+  const cab = document.createElement("div"); cab.className = "cab";
+  const h = document.createElement("h2"); h.textContent = "🎨 Personalizar";
+  const x = document.createElement("button"); x.type = "button"; x.className = "cerrar"; x.textContent = "✕"; x.setAttribute("aria-label", "Cerrar"); x.onclick = () => capa.remove();
+  cab.append(h, x);
+  const pest = document.createElement("div"); pest.className = "pest"; pest.setAttribute("role", "tablist");
+  const bTemas = document.createElement("button"); bTemas.type = "button"; bTemas.textContent = "🎨 Temas";
+  const bTonos = document.createElement("button"); bTonos.type = "button"; bTonos.textContent = "🗣 Tonos";
+  pest.append(bTemas, bTonos);
+  const cuerpo = document.createElement("div");
+  const nota = document.createElement("p"); nota.className = "nota"; nota.textContent = "Tus preferencias quedan guardadas en este equipo.";
+  function ver(cual) {
+    bTemas.classList.toggle("on", cual === "temas"); bTonos.classList.toggle("on", cual === "tonos");
+    const sub = document.createElement("p"); sub.className = "sub";
+    const ops = document.createElement("div"); ops.className = "ops";
+    if (cual === "temas") {
+      sub.textContent = "Elige los colores de tu espacio sagrado.";
+      for (const t of TEMAS) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "op" + (personal.tema === t.id ? " on" : ""); b.setAttribute("aria-pressed", personal.tema === t.id);
+        const m = document.createElement("span"); m.className = "muestra"; t.c.forEach((c) => { const i = document.createElement("i"); i.style.background = c; m.append(i); });
+        const n = document.createElement("b"); n.textContent = t.nombre; const d = document.createElement("small"); d.textContent = t.detalle;
+        b.append(m, n, d); b.onclick = () => { personal.tema = t.id; guardarPersonal(); aplicarTema(); ver("temas"); };
+        ops.append(b);
+      }
+    } else {
+      sub.textContent = "Elige cómo quieres que te hable Arcano. Se aplica desde tu próximo mensaje.";
+      for (const t of TONOS) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "op" + (personal.tono === t.id ? " on" : ""); b.setAttribute("aria-pressed", personal.tono === t.id);
+        const n = document.createElement("b"); n.textContent = t.nombre; const d = document.createElement("small"); d.textContent = t.detalle; const e = document.createElement("small"); e.className = "ejemplo"; e.textContent = t.ejemplo;
+        b.append(n, d, e); b.onclick = () => { personal.tono = t.id; guardarPersonal(); ver("tonos"); };
+        ops.append(b);
+      }
+    }
+    cuerpo.replaceChildren(sub, ops);
+  }
+  bTemas.onclick = () => ver("temas"); bTonos.onclick = () => ver("tonos");
+  hoja.append(cab, pest, cuerpo, nota); capa.append(hoja); document.body.append(capa);
+  ver(pestana || "temas");
+}
 const log = $("log"), box = $("box"), sendBtn = $("send"), micBtn = $("mic"), photoBtn = $("photoBtn"), photo = $("photo");
 const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 // Usuarias de este equipo: cada una con sus datos, las personas por quienes consulta y sus lecturas anteriores.
@@ -1894,7 +1988,7 @@ async function send(auto) {
   try {
     const r = await fetch("/api/chat", {
       method: "POST", headers: conSesion({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ stream: true, dispositivo, consulta, perfil: perfilParaEnviar(), ref: refDe || undefined, messages: historial.slice(-38), image: img ? { media_type: img.media_type, data: img.data } : undefined }),
+      body: JSON.stringify({ stream: true, dispositivo, consulta, tono: personal.tono, perfil: perfilParaEnviar(), ref: refDe || undefined, messages: historial.slice(-38), image: img ? { media_type: img.media_type, data: img.data } : undefined }),
     });
     let j, st = r.status;
     if ((r.headers.get("Content-Type") || "").includes("ndjson")) ({ j, st } = await leerEnVivo(r, bubble));
@@ -2072,6 +2166,7 @@ photo.onchange = async () => {
   catch { addMsg("a", "No pude abrir esa foto. Prueba con otra en formato JPG o PNG."); }
 };
 $("clearPhoto").onclick = clearPhoto;
+$("personalizar").onclick = (e) => { e.stopPropagation(); abrirPersonalizar(); };
 $("musica").onclick = (e) => { e.stopPropagation(); if (window.Musica) Musica.alternar(); };
 // La música empieza con el primer toque en cualquier parte (el navegador no deja sonar sin un toque).
 const arrancarMusica = (e) => { if (e.target.closest && e.target.closest("#musica")) return; if (window.Musica) Musica.iniciar(); ["pointerdown", "touchend", "keydown"].forEach((t) => removeEventListener(t, arrancarMusica)); };
