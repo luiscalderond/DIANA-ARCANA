@@ -422,7 +422,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 @media (min-width:1024px){.app{max-width:min(1240px,94vw)}body{font-size:17px}.msg{max-width:78%}.msg.lectura-card{max-width:92%}.msg img{max-width:320px;max-height:320px}}
 @media (min-width:1500px){.app{max-width:1380px}body{font-size:18px}}
 /* Celular: segunda fila en la cabecera para Nueva consulta, tiradas y Mis tiradas */
-@media (max-width:480px){header{flex-wrap:wrap!important;row-gap:8px;padding-block:10px}header .who{flex:1 1 auto;min-width:0}header::after{content:"";order:4;flex-basis:100%}#nueva,#tiradasBadge,#historial{order:5}header .hbtn{order:2}#historial{margin-left:auto}}
+@media (max-width:480px){header{flex-wrap:wrap!important;row-gap:8px;padding-block:10px}header .who{flex:1 1 0;min-width:0;overflow:hidden}header .who small,header .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}header::after{content:"";order:4;flex-basis:100%}#nueva,#tiradasBadge,#historial{order:5}header .hbtn,#personalizar{order:2}#historial{margin-left:auto}}
 /* Personalizar: temas (colores) y tonos (manera de hablar de Arcano) */
 html[data-tema="plata"]{--night:#12151f;--cloth:#1b2030;--veil:#2a3146;--candle:#cfd8ea;--ink:#eef2f8;--mist:#a9b3c6;--rose:#9fb4d6}
 html[data-tema="bosque"]{--night:#0f1a16;--cloth:#16241f;--veil:#25392f;--candle:#d2bd72;--ink:#e9f2ec;--mist:#a8bcb1;--rose:#9cc3a8}
@@ -466,7 +466,7 @@ html[data-tema]:not([data-tema="noche"]) header,html[data-tema]:not([data-tema="
     <button class="linkbtn" id="nueva" type="button">✦ Nueva consulta</button>
     <button class="linkbtn tiradas-badge" id="tiradasBadge" type="button" hidden></button>
     <button class="linkbtn hist-btn" id="historial" type="button" aria-label="Mis tiradas anteriores" title="Mis tiradas anteriores" hidden><span aria-hidden="true">📖</span><span class="txt">Mis tiradas</span></button>
-    <button class="linkbtn hbtn" id="personalizar" type="button" aria-label="Personalizar temas y tonos" title="Personalizar"><span aria-hidden="true">🎨</span></button>
+    <button class="linkbtn hist-btn" id="personalizar" type="button" aria-label="Custom: personalizar temas, tonos y melodía" title="Personalizar"><span aria-hidden="true">🎨</span><span class="txt">Custom</span></button>
     <button class="linkbtn hbtn" id="musica" type="button" aria-pressed="false" aria-label="Música relajante" title="Música relajante"><span aria-hidden="true">🎵</span></button>
     <button class="linkbtn hbtn" id="mute" type="button" aria-pressed="true" aria-label="Voz de Arcano" title="Voz de Arcano"><span aria-hidden="true">🔊</span></button>
   </header>
