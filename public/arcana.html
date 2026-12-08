@@ -396,6 +396,9 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 @keyframes suerteEntra{from{opacity:0}}
 }
 @media (prefers-reduced-motion:reduce){.suerte .oro::after{animation:none}.suerte .giro .in{transition:none}.suerte .mota,.suerte .rastro{display:none}}
+/* Computador: aprovechar el ancho de la pantalla */
+@media (min-width:1024px){.app{max-width:min(1240px,94vw)}body{font-size:17px}.msg{max-width:78%}.msg.lectura-card{max-width:92%}.msg img{max-width:320px;max-height:320px}}
+@media (min-width:1500px){.app{max-width:1380px}body{font-size:18px}}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1333,7 +1336,7 @@ function mostrarCartas(cartas, restaurada) {
     s.classList.add("mantel-tirada");
     const gx = 1.14, gy = 1.06, prop = 527 / 300;
     const ancho = Math.max(...cartas.map((c) => c.lugar.x)) * gx + 1, alto = Math.max(...cartas.map((c) => c.lugar.y)) * gy + 1;
-    const disponible = Math.max(240, Math.min(log.clientWidth || 360, 620) - 40);
+    const disponible = Math.max(240, Math.min(log.clientWidth || 360, innerWidth >= 1024 ? 900 : 620) - 40);
     const w = Math.min(92, disponible / ancho, 470 / (alto * prop)), h = w * prop;
     tam = { w, h, gx, gy };
     mesaCartas = document.createElement("div"); mesaCartas.className = "mesa-cartas";
